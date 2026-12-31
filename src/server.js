@@ -18,7 +18,7 @@ export default {async fetch(req,env){
  if(action==='create'){
   await sql('DELETE FROM rooms WHERE expires < ?',now).run()
   const options=settingsOf(input.options)
-  r={options,stepRule:true,pos:startSquares(options),number:1,keys:[token],names:[alias],round:crypto.randomUUID(),moves:[],wins:[0,0],start:0,again:[]}
+  r={options,stepRule:options.power,pos:startSquares(options),number:1,keys:[token],names:[alias],round:crypto.randomUUID(),moves:[],wins:[0,0],start:0,again:[]}
   for(let i=0;i<4;i++){
    code=code6()
    if((await sql('INSERT OR IGNORE INTO rooms VALUES(?,?,?,?)',code,0,expires,JSON.stringify(r)).run()).meta.changes)break
@@ -57,7 +57,7 @@ export default {async fetch(req,env){
       else r.number++
      }
      if(r.options?.blitz)r.deadline=now+10000
-     r.stepRule=true;r.pos=startSquares(r.options);delete r.timeout
+     r.stepRule=r.options?.power===true;r.pos=startSquares(r.options);delete r.timeout
      r.start=1-r.start;r.moves=[];r.again=[];delete r.finished;r.round=crypto.randomUUID()}
    }
   }else if(action==='leave')r.closed=true

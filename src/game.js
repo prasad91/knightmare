@@ -8,7 +8,7 @@ return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="${i?'transla
 <path d="M35 39Q37 32 45 27M25 83H61" stroke="#fff4cd" stroke-width="3"/></g></svg>`
 }
 const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 1 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/><path d="M12 15v3" stroke="#28483f" stroke-width="3" stroke-linecap="round"/></svg>'
-function initial(n,turn=0){return {n,turn,pos:[(n-1)*n,n-1],blocked:new Set(),steps:[true,true],end:null}}
+function initial(n,turn=0,power=false){return {n,turn,pos:[(n-1)*n,n-1],blocked:new Set(),steps:[power,power],end:null}}
 function legal(s){
 if(s.end)return []
 let a=s.pos[s.turn],n=s.n,x=a%n,y=Math.floor(a/n),out=[]
@@ -40,7 +40,7 @@ else if(!legal(next).length)next.end='draw'
 return next
 }
 function settingsOf(o){
- return {blitz:o?.blitz===true,series:o?.series===true,random:o?.random===true}
+ return {power:o?.power===true,blitz:o?.blitz===true,series:o?.series===true,random:o?.random===true}
 }
 function startSquares(o){
  if(!o?.random)return [56,7]
@@ -50,12 +50,11 @@ function startSquares(o){
  }
  return pairs[Math.floor(Math.random()*pairs.length)]
 }
-function opening(start,pos){
- return {...initial(8,start),pos:pos||[56,7]}
+function opening(start,pos,power=false){
+ return {...initial(8,start,power),pos:pos||[56,7]}
 }
 function roomBoard(r){
- const first=opening(r.start,r.pos)
- if(!r.stepRule)first.steps=[false,false]
+ const first=opening(r.start,r.pos,r.stepRule===true)
  const s=r.moves.reduce(move,first)
  if(r.timeout)s.end='timeout'
  return s
@@ -256,6 +255,7 @@ $('scores').onclick=()=>{
 $('closeCard').onclick=()=>$('card').close()
 $('nickname').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('rules').close()}
 const optionList=[
+ ['power','Power Move','Each player can step diagonally onto an empty square once per round. No captures.'],
  ['blitz','Blitz','10 seconds per turn. Run out of time and lose the round.'],
  ['series','Best of 3','Two wins or most wins after three rounds. Draws count as rounds.'],
  ['random','Random start','New starting squares each round.']
@@ -272,7 +272,7 @@ function nextLabel(){
 }
 function describe(){
  const o=config()
- const labels=[o.blitz?'Blitz':'',o.series?'Best of 3 · R'+roundNumber():'',o.random?'Random':''].filter(Boolean)
+ const labels=[(room?room.stepRule:o.power)?'Power Move':'',o.blitz?'Blitz':'',o.series?'Best of 3 · R'+roundNumber():'',o.random?'Random':''].filter(Boolean)
  return labels.join(' · ')||'Classic'
 }
 function tick(){
@@ -311,7 +311,7 @@ const waiting=()=>cpu&&state.turn===1&&!state.end
 function reset(n=state.n,mode=cpu,fresh=false,turn=0){
 if(fresh){wins=[0,0];number=1}
 starter=turn
-cpu=mode;historyList=[];state=opening(turn,startSquares(solo));deadline=Date.now()+10000;render()
+cpu=mode;historyList=[];state=opening(turn,startSquares(solo),solo.power);deadline=Date.now()+10000;render()
 }
 let flight=null
 async function play(b){
@@ -354,11 +354,11 @@ for(let [id,on] of Object.entries({two:!!room,bot:cpu}))$(id).setAttribute('aria
  const label=$(id).querySelector('b')
  label.textContent=name(i)+(room&&room.seat===i?' (you)':'')
  label.title=label.textContent
- if(!room||room.stepRule){
+ if(room?room.stepRule:solo.power){
   const marker=document.createElement('span')
   marker.className='stepStatus'
   marker.textContent=s.steps[i]?' ◆':' ◇'
-  marker.title=s.steps[i]?'Diagonal step available':'Diagonal step used'
+  marker.title=s.steps[i]?'Power Move available':'Power Move used'
   marker.setAttribute('aria-label',marker.title)
   $(id).querySelector('small').append(marker)
  }
@@ -381,7 +381,7 @@ if(can){btn.classList.add('capture');label+=' capture'}
 }else if(can){
  const special=diagonal(s,b)
  btn.classList.add(special?'step':'legal')
- label+=special?' use diagonal step':' legal move'
+ label+=special?' use Power Move':' legal move'
 }
 btn.setAttribute('aria-label',label)
 btn.disabled=!can||waiting()||(room!==null&&!mine())
@@ -390,7 +390,7 @@ board.append(btn)
 }
 $('hint').textContent=s.end==='timeout'?'Time ran out.':s.end?(s.end==='capture'?'The opposing knight was captured.':'No legal moves. Neither player scores.'):waiting()?'The computer is choosing a move.':options.includes(s.pos[1-t])?'Tap the opposing knight to capture it and win.':'Tap a dot to move. Your old square locks.'
 if(!s.end&&!waiting()&&(cpu||mine())&&!options.includes(s.pos[1-t])){
- $('hint').textContent=options.some(b=>diagonal(s,b))?'● Knight jump   ·   ◆ One-time step':s.steps[t]?'Tap a dot to jump. No diagonal step available.':'Tap a dot to jump.'
+ $('hint').textContent=options.some(b=>diagonal(s,b))?'● Knight jump   ·   ◆ Power Move':s.steps[t]?'Tap a dot to jump. No Power Move available.':'Tap a dot to jump.'
 }
 if(waiting())timer=setTimeout(()=>play(choose(s)),550)
 roomUI()

@@ -140,6 +140,7 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 #extras button[aria-pressed=true]{color:#ffda91}
 #extras button[aria-pressed]:before{content:'';border-radius:50%;width:6px;height:6px;background:currentColor}
 @media(max-width:370px){#extras button{font-size:11px;padding:8px 4px}}
+#strip{max-width:100%}#settings,#variant{white-space:normal;line-height:1.35}#clock{flex-shrink:0}
 </style>
 <main><h1>Knight<em>mare</em></h1>
 <nav><div class="group"><button id="bot">vs CPU</button><button id="two">Game Room</button></div><div id="levels" role="group" aria-label="CPU difficulty"><button id="easy">Easy</button><button id="medium">Medium</button><button id="hard">Hard</button></div><div id="strip"><button id="settings"></button><span id="variant" hidden></span><span id="clock" hidden></span></div></nav>
@@ -178,7 +179,7 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 <div><strong>Move like a knight in chess.</strong><p>Two squares straight, one sideways.</p>
 <button id="try">Try a jump</button></div>
 </div>
-<p class="note"><strong>Step</strong><span>Once per round, tap a ◆ to move one square diagonally. Only knight jumps capture.</span></p>
+<p class="note"><strong>◆</strong><span>Optional Power Move. Step one square diagonally once per round. Only knight jumps capture.</span></p>
 <p class="note"><strong>Lock</strong><span>Each square you leave locks. You can jump over it.</span></p>
 <p class="note"><strong>Draw</strong><span>No legal moves left on your turn.</span></p>
 <label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>

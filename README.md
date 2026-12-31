@@ -8,10 +8,9 @@ Two knights, one 8×8 board, and fewer places to land after every turn. Capture 
 
 - **Jump** like a chess knight. Move two squares in one direction and one sideways. Land on the other knight to win.
 - **Lock** the square you leave. Neither player can land there again, but both can jump over it.
-- **Step** one square diagonally onto an empty, unlocked square once per round. Look for the diamond. A step cannot capture.
 - **Draw** if the player whose turn it is has no legal move.
 
-The diagonal step changes who can threaten a capture. A knight jump switches square color, while a diagonal step keeps the same color. Save it to escape a trap or change the chase.
+With standard opposite corners and knight jumps alone, only the second player can capture. Turn on **Power Move** to give both players a chance to capture. A knight jump switches square color, while a diagonal step keeps the same color. Save it to escape a trap or change the chase.
 
 ## Ways to play
 
@@ -21,6 +20,7 @@ Combine any of these settings before a match.
 
 | Option | Effect |
 | --- | --- |
+| Power Move (off by default) | Each player gets one diagonal step per round. Tap a diamond to land on an empty, unlocked square. This move cannot capture. |
 | Blitz | Each turn lasts 10 seconds. Running out of time loses the round. |
 | Best of 3 | Alternate starters. Two wins end the series early. Otherwise the higher win count after three rounds wins, with ties possible. |
 | Random start | Start each round with the knights well separated on new squares. |
