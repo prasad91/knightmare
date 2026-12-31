@@ -141,11 +141,26 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 #extras button[aria-pressed]:before{content:'';border-radius:50%;width:6px;height:6px;background:currentColor}
 @media(max-width:370px){#extras button{font-size:11px;padding:8px 4px}}
 #strip{max-width:100%}#settings,#variant{white-space:normal;line-height:1.35}#clock{flex-shrink:0}
+#board button.mine{background:#382b2a;color:#ffad86;font-size:clamp(19px,5vw,32px)}
+#board button[data-count]:after{content:attr(data-count);position:absolute;bottom:6%;right:9%;font:bold 12px system-ui;color:#ffe6aa}
+#board button.restore{box-shadow:inset 0 0 0 3px #7fffc1;background:#276759}
+#board button.danger:after{content:'!';position:absolute;top:4%;right:4%;background:#ac281e;color:white;font:bold 12px/16px system-ui;width:16px;border-radius:50%}
+#board button.suggested{outline:4px solid #1462d8;outline-offset:-4px;z-index:1}
+#assist{display:flex;justify-content:center;gap:6px;margin:0 auto -6px}
+#assist button{padding:8px 12px;font-size:13px;border:1px solid #ffffff40}
+#assist button:disabled{opacity:.55}
+#assist button[aria-pressed=true]{background:#ffdfbd;color:#76231c;box-shadow:none}
+#setup,#lobby{overscroll-behavior:contain}
+#setup .options,#hostOptions{max-height:52svh;overflow:auto}
+#hostOptions{max-height:34svh}
+@media(max-height:850px){main{gap:12px;padding-block:15px}#assist{margin:0}footer{margin:0}}
+#tips{font-size:14px;margin-top:12px;color:#ffda91;cursor:pointer}#tips p{padding-top:6px;color:#fff3d6}
 </style>
 <main><h1>Knight<em>mare</em></h1>
 <nav><div class="group"><button id="bot">vs CPU</button><button id="two">Game Room</button></div><div id="levels" role="group" aria-label="CPU difficulty"><button id="easy">Easy</button><button id="medium">Medium</button><button id="hard">Hard</button></div><div id="strip"><button id="settings"></button><span id="variant" hidden></span><span id="clock" hidden></span></div></nav>
 <div id="roomInfo" hidden>Room <b id="codeDisplay"></b><span id="notice" role="status"></span></div><header><div class="player" id="one"></div><div id="status" aria-live="polite"></div><div class="player" id="other"></div></header>
 <div id="board"></div>
+<div id="assist" hidden><button id="revive">Revive</button><button id="suggest">Hint</button><button id="danger">Threats on</button></div>
 <footer><button hidden id="copy">Copy code</button><button hidden id="rematch">Rematch</button><button hidden id="leave">Leave</button><button id="undo"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 3L3 9L9 15M3 9H15Q21 9 21 15T15 21H11"/></svg>Undo</button><button id="restart"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 3V10H10M4 9A9 9 0 1 1 4 16"/></svg>Restart</button><button id="help"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3Q12 12 12 15M12 17v2"/></svg>Rules</button></footer>
 <p id="hint"></p>
 <div id="extras"><button id="scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/></svg>Scorecard</button><button id="sound"></button><button id="buzz" hidden></button></div></main>
@@ -180,9 +195,9 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 <button id="try">Try a jump</button></div>
 </div>
 <p class="note"><strong>◆</strong><span>Optional Power Move. Step one square diagonally once per round. Only knight jumps capture.</span></p>
-<p class="note"><strong>Lock</strong><span>Each square you leave locks. You can jump over it.</span></p>
-<p class="note"><strong>Draw</strong><span>No legal moves left on your turn.</span></p>
-<label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>
+<p class="note"><strong>Lock</strong><span>Each square you leave locks. Decay reopens it after five moves. Mines stay blocked.</span></p>
+<p class="note"><strong>Draw</strong><span>No moves left? Draw, or lose in Sudden Death.</span></p>
+<details id="tips"><summary>Easy &amp; Medium tools</summary><p>Revive one trail lock per round before you get trapped. Hint suggests a move. A red ! warns of immediate capture.</p></details><label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>
 <button id="ok" autofocus>Play</button></dialog>
 <dialog id="end"><h2 id="title"></h2><p id="reason"></p><p id="seriesResult" hidden></p><p id="award" hidden></p><button id="view">View board</button><button id="again">Play again</button></dialog>
 <script src="game.js"></script></html>

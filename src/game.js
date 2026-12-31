@@ -8,7 +8,7 @@ return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="${i?'transla
 <path d="M35 39Q37 32 45 27M25 83H61" stroke="#fff4cd" stroke-width="3"/></g></svg>`
 }
 const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 1 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/><path d="M12 15v3" stroke="#28483f" stroke-width="3" stroke-linecap="round"/></svg>'
-function initial(n,turn=0,power=false){return {n,turn,pos:[(n-1)*n,n-1],blocked:new Set(),steps:[power,power],end:null}}
+function initial(n,turn=0,power=false){return {n,turn,pos:[(n-1)*n,n-1],ply:0,mines:new Set(),trail:[],blocked:new Set(),steps:[power,power],end:null}}
 function legal(s){
 if(s.end)return []
 let a=s.pos[s.turn],n=s.n,x=a%n,y=Math.floor(a/n),out=[]
@@ -31,16 +31,21 @@ function diagonal(s,b){
 function move(s,b){
 if(!legal(s).includes(b))throw Error('Illegal move')
 let t=s.turn,from=s.pos[t],next={...s,turn:1-t,pos:[...s.pos],blocked:new Set(s.blocked).add(from),from}
+next.ply=s.ply+1
+if(s.decay){
+ next.trail=[...s.trail,from]
+ if(next.trail.length>5)next.blocked.delete(next.trail.shift())
+}
 next.to=b
 next.stepped=diagonal(s,b)
 if(next.stepped){next.steps=[...s.steps];next.steps[t]=false}
 next.pos[t]=b
 if(b===s.pos[1-t])next.end='capture'
-else if(!legal(next).length)next.end='draw'
+else if(!legal(next).length)next.end=s.sudden?'trapped':'draw'
 return next
 }
 function settingsOf(o){
- return {power:o?.power===true,blitz:o?.blitz===true,series:o?.series===true,random:o?.random===true}
+ return {sudden:o?.sudden===true,decay:o?.decay===true,minefield:o?.minefield===true,power:o?.power===true,blitz:o?.blitz===true,series:o?.series===true,random:o?.random===true}
 }
 function startSquares(o){
  if(!o?.random)return [56,7]
@@ -50,11 +55,32 @@ function startSquares(o){
  }
  return pairs[Math.floor(Math.random()*pairs.length)]
 }
-function opening(start,pos,power=false){
- return {...initial(8,start,power),pos:pos||[56,7]}
+function mineLayout(pos,options){
+ if(!options?.minefield)return []
+ const safe=new Set(pos)
+ for(const turn of [0,1]){
+  const s={...initial(8,turn,options.power),pos}
+  for(const b of legal(s))safe.add(b)
+ }
+ const pool=Array.from({length:64},(_,i)=>i).filter(i=>!safe.has(i))
+ return Array.from({length:8},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+}
+function opening(start,pos,power=false,options={},mines=mineLayout(pos,options)){
+ return {...initial(8,start,power),pos:pos||[56,7],mines:new Set(mines),blocked:new Set(mines),
+  sudden:!!options.sudden,decay:!!options.decay}
+}
+function threatened(s,b){
+ const after=move(s,b)
+ return !after.end&&legal(after).includes(b)
+}
+function reviveSquare(s,b){
+ if(s.revived||s.end||s.turn!==0||!s.blocked.has(b)||s.mines.has(b))throw Error('Invalid revive')
+ const next={...s,revived:true,blocked:new Set(s.blocked),trail:s.trail.map(x=>x===b?null:x)}
+ next.blocked.delete(b)
+ return next
 }
 function roomBoard(r){
- const first=opening(r.start,r.pos,r.stepRule===true)
+ const first=opening(r.start,r.pos,r.stepRule===true,r.options,r.mines||[])
  const s=r.moves.reduce(move,first)
  if(r.timeout)s.end='timeout'
  return s
@@ -62,7 +88,7 @@ function roomBoard(r){
 function seriesDone(round,w){return round>=3||Math.max(...w)>=2}
 function evaluate(s,depth,alpha,beta){
 if(s.end==='draw')return 0
-if(s.end==='capture')return -1000-depth
+if(s.end)return -1000-depth
 let options=legal(s)
 if(options.includes(s.pos[1-s.turn]))return 999+depth
 if(!depth)return options.length-legal({...s,turn:1-s.turn}).length
@@ -75,11 +101,11 @@ if(alpha>=beta)break
 return best
 }
 let difficulty='medium'
-function choose(s){
+function choose(s,level=difficulty){
 const moves=legal(s)
 if(moves.includes(s.pos[1-s.turn]))return s.pos[1-s.turn]
-if(difficulty==='easy')return moves[Math.floor(Math.random()*moves.length)]
-const depth=difficulty==='hard'?(s.steps.some(Boolean)?4:6):2
+if(level==='easy')return moves[Math.floor(Math.random()*moves.length)]
+const depth=level==='hard'?(s.steps.some(Boolean)||s.decay?4:6):2
 let best=-Infinity,choice
 for(let b of moves){
 let score=-evaluate(move(s,b),depth,-Infinity,Infinity)+Math.random()*.1
@@ -196,7 +222,7 @@ function recordResult(undo=false){
   const outcome=state.end==='draw'?2:1-state.turn===(room?.seat??0)?0:1
   const id=round||crypto.randomUUID()
   data[mode][outcome]++
-  data.matches.push({id,mode,outcome,at:room?.finished||Date.now(),moves:state.blocked.size,
+  data.matches.push({id,mode,outcome,at:room?.finished||Date.now(),moves:state.ply,
     variant:describe(),timedOut:state.end==='timeout',opponent:room?name(1-room.seat):'CPU'})
   if(data.matches.length>100){
    state.overflow=data.matches.shift()
@@ -255,6 +281,9 @@ $('scores').onclick=()=>{
 $('closeCard').onclick=()=>$('card').close()
 $('nickname').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('rules').close()}
 const optionList=[
+ ['sudden','Sudden Death','No legal moves? You lose instead of drawing.'],
+ ['decay','Decay','Trail locks reopen after five more moves.'],
+ ['minefield','Minefield','Eight random squares stay blocked all round.'],
  ['power','Power Move','Each player can step diagonally onto an empty square once per round. No captures.'],
  ['blitz','Blitz','10 seconds per turn. Run out of time and lose the round.'],
  ['series','Best of 3','Two wins or most wins after three rounds. Draws count as rounds.'],
@@ -272,7 +301,7 @@ function nextLabel(){
 }
 function describe(){
  const o=config()
- const labels=[(room?room.stepRule:o.power)?'Power Move':'',o.blitz?'Blitz':'',o.series?'Best of 3 · R'+roundNumber():'',o.random?'Random':''].filter(Boolean)
+ const labels=[o.sudden?'Sudden Death':'',o.decay?'Decay':'',o.minefield?'Minefield':'',(room?room.stepRule:o.power)?'Power Move':'',o.blitz?'Blitz':'',o.series?'Best of 3 · R'+roundNumber():'',o.random?'Random':''].filter(Boolean)
  return labels.join(' · ')||'Classic'
 }
 function tick(){
@@ -310,9 +339,25 @@ const mine=()=>room?.ready&&!room.closed&&state.turn===room.seat&&!state.end
 const waiting=()=>cpu&&state.turn===1&&!state.end
 function reset(n=state.n,mode=cpu,fresh=false,turn=0){
 if(fresh){wins=[0,0];number=1}
-starter=turn
-cpu=mode;historyList=[];state=opening(turn,startSquares(solo),solo.power);deadline=Date.now()+10000;render()
+clearAssist();starter=turn
+cpu=mode;historyList=[];state=opening(turn,startSquares(solo),solo.power,solo);deadline=Date.now()+10000;render()
 }
+let reviving=false,suggestion=-1,showDanger=true
+const assistance=()=>cpu&&difficulty!=='hard'
+const canAssist=()=>assistance()&&!state.end&&!flight&&!waiting()
+$('revive').onclick=()=>{
+ if(!canAssist()||state.revived)return
+ suggestion=-1;reviving=!reviving;render()
+}
+$('suggest').onclick=()=>{
+ if(!canAssist())return
+ reviving=false;suggestion=choose(state,'medium');render()
+}
+$('danger').onclick=()=>{
+ if(!canAssist())return
+ showDanger=!showDanger;render()
+}
+function clearAssist(){reviving=false;suggestion=-1}
 let flight=null
 async function play(b){
 if(flight)return
@@ -335,8 +380,8 @@ if(piece.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  flight=null
 }
 
-historyList.push(state);state=move(state,b);deadline=Date.now()+10000
-if(state.end==='capture')wins[1-state.turn]++
+clearAssist();historyList.push(state);state=move(state,b);deadline=Date.now()+10000
+if(state.end==='capture'||state.end==='trapped')wins[1-state.turn]++
 feedback();recordResult()
 render(true)
 }
@@ -346,6 +391,15 @@ $('board').classList.remove('moving')
 $('board').classList.toggle('landed',landed)
 clearTimeout(timer)
 let s=state,t=s.turn,n=s.n,options=legal(s),active=s.end?1-t:t,board=$('board')
+if(!canAssist())clearAssist()
+const help=canAssist()
+$('assist').hidden=!assistance()
+$('revive').disabled=!help||s.revived||s.blocked.size===s.mines.size
+$('revive').textContent=s.revived?'Revive used':reviving?'Cancel':'Revive'
+$('suggest').disabled=$('danger').disabled=!help
+$('danger').setAttribute('aria-pressed',showDanger)
+$('danger').textContent=showDanger?'Threats on':'Threats off'
+let dangerCount=0
 let title=s.end==='draw'?'Draw':active===(room?.seat??0)?'You win!':'You lose!'
 document.body.style.setProperty('--turn',s.end==='draw'?'#fff3d6':colors[active])
 for(let [id,on] of Object.entries({two:!!room,bot:cpu}))$(id).setAttribute('aria-pressed',on)
@@ -368,11 +422,20 @@ $('undo').disabled=config().blitz||!historyList.some(h=>!cpu||!h.turn)
 board.style.setProperty('--last',colors[1-t])
 board.style.setProperty('--n',n);board.replaceChildren()
 for(let b=0;b<n*n;b++){
-let btn=document.createElement('button'),x=b%n,y=Math.floor(b/n),p=s.end==='capture'&&b===s.pos[0]?active:s.pos.indexOf(b),can=options.includes(b)
+let btn=document.createElement('button'),x=b%n,y=Math.floor(b/n),p=s.end==='capture'&&b===s.pos[0]?active:s.pos.indexOf(b),can=reviving?s.blocked.has(b)&&!s.mines.has(b):options.includes(b)
 let label=String.fromCharCode(65+x)+(n-y)
 btn.className=(x+y)%2?'dark':''
 if(s.blocked.has(b)){
-btn.innerHTML=lock;btn.classList.add('locked');label+=' locked'
+if(s.mines.has(b)){
+ btn.classList.add('mine');btn.textContent='✹';label+=' permanent mine'
+}else{
+ btn.innerHTML=lock;btn.classList.add('locked');label+=' locked'
+ if(s.decay){
+  const count=6-s.trail.length+s.trail.indexOf(b)
+  btn.dataset.count=count;label+=' opens in '+count+' moves'
+ }
+ if(reviving){btn.classList.add('restore');label+=' tap to revive'}
+}
 if(s.from===b){btn.classList.add('from');label+=' last move origin'}
 }else if(p>=0){
 btn.innerHTML=knight(p);label+=' '+name(p)+' knight'
@@ -383,15 +446,26 @@ if(can){btn.classList.add('capture');label+=' capture'}
  btn.classList.add(special?'step':'legal')
  label+=special?' use Power Move':' legal move'
 }
+if(help&&showDanger&&can&&!reviving&&threatened(s,b)){
+ btn.classList.add('danger');label+=' opponent can capture';dangerCount++
+}
+if(help&&suggestion===b){btn.classList.add('suggested');label+=' suggested move'}
 btn.setAttribute('aria-label',label)
 btn.disabled=!can||waiting()||(room!==null&&!mine())
-btn.onclick=()=>{if(state===s&&!waiting()&&!flight){if(!room)play(b);else if(mine())requestRoom('move',b)}}
+btn.onclick=()=>{if(state===s&&!waiting()&&!flight){if(reviving&&canAssist()&&can){
+ historyList.push(state);state=reviveSquare(s,b);clearAssist();notes([392,523]);render()
+}else if(!room)play(b);else if(mine())requestRoom('move',b)}}
 board.append(btn)
 }
-$('hint').textContent=s.end==='timeout'?'Time ran out.':s.end?(s.end==='capture'?'The opposing knight was captured.':'No legal moves. Neither player scores.'):waiting()?'The computer is choosing a move.':options.includes(s.pos[1-t])?'Tap the opposing knight to capture it and win.':'Tap a dot to move. Your old square locks.'
+$('hint').textContent=s.end==='trapped'?'No legal moves left. Sudden Death ends the round.':s.end==='timeout'?'Time ran out.':s.end?(s.end==='capture'?'The opposing knight was captured.':'No legal moves. Neither player scores.'):waiting()?'The computer is choosing a move.':options.includes(s.pos[1-t])?'Tap the opposing knight to capture it and win.':'Tap a dot to move. Your old square locks.'
 if(!s.end&&!waiting()&&(cpu||mine())&&!options.includes(s.pos[1-t])){
  $('hint').textContent=options.some(b=>diagonal(s,b))?'● Knight jump   ·   ◆ Power Move':s.steps[t]?'Tap a dot to jump. No Power Move available.':'Tap a dot to jump.'
 }
+if(reviving)$('hint').textContent='Tap a highlighted lock to reopen it. You still get to move.'
+else if(help&&suggestion>=0){
+ const coord=String.fromCharCode(65+suggestion%8)+(8-Math.floor(suggestion/8))
+ $('hint').textContent='Hint: '+coord+(threatened(s,suggestion)?' · Capture risk':' · Look for the blue outline')
+}else if(dangerCount)$('hint').textContent+=' · Red ! means capture risk.'
 if(waiting())timer=setTimeout(()=>play(choose(s)),550)
 roomUI()
 $('settings').hidden=!!room
@@ -417,9 +491,10 @@ if(!room?.again[room?.seat])timer=setTimeout(()=>{if(!document.querySelector('di
 }
 }
 $('undo').onclick=()=>{
+clearAssist()
 if(flight&&!waiting()){render();return}
 recordResult(true)
-if(state.end==='capture')wins[1-state.turn]--
+if(state.end==='capture'||state.end==='trapped')wins[1-state.turn]--
 do{state=historyList.pop()}while(waiting())
 render()
 }
@@ -463,7 +538,7 @@ function roomUI(){
  $('levels').hidden=!cpu
  for(const level of ['easy','medium','hard']){
   $(level).setAttribute('aria-pressed',level===difficulty)
-  $(level).onclick=()=>{if(cpu&&!flight&&(!solo.blitz||!waiting())){difficulty=level;if(state.end)roomUI();else render()}}
+  $(level).onclick=()=>{if(cpu&&!flight&&(!solo.blitz||!waiting())){clearAssist();difficulty=level;if(state.end)roomUI();else render()}}
   $(level).disabled=false
  }
  for(const id of ['undo','restart'])$(id).hidden=!!room

@@ -19,6 +19,7 @@ export default {async fetch(req,env){
   await sql('DELETE FROM rooms WHERE expires < ?',now).run()
   const options=settingsOf(input.options)
   r={options,stepRule:options.power,pos:startSquares(options),number:1,keys:[token],names:[alias],round:crypto.randomUUID(),moves:[],wins:[0,0],start:0,again:[]}
+  r.mines=mineLayout(r.pos,options)
   for(let i=0;i<4;i++){
    code=code6()
    if((await sql('INSERT OR IGNORE INTO rooms VALUES(?,?,?,?)',code,0,expires,JSON.stringify(r)).run()).meta.changes)break
@@ -47,7 +48,7 @@ export default {async fetch(req,env){
     s=move(s,input.square);r.moves.push(input.square)
     if(s.end)r.finished=now
     else if(r.options?.blitz)r.deadline=now+10000
-    if(s.end==='capture')r.wins[seat]++
+    if(s.end==='capture'||s.end==='trapped')r.wins[seat]++
    }else{
     if(!s.end)return fail('Round still active.')
     r.again[seat]=true
@@ -57,7 +58,7 @@ export default {async fetch(req,env){
       else r.number++
      }
      if(r.options?.blitz)r.deadline=now+10000
-     r.stepRule=r.options?.power===true;r.pos=startSquares(r.options);delete r.timeout
+     r.stepRule=r.options?.power===true;r.pos=startSquares(r.options);r.mines=mineLayout(r.pos,r.options);delete r.timeout
      r.start=1-r.start;r.moves=[];r.again=[];delete r.finished;r.round=crypto.randomUUID()}
    }
   }else if(action==='leave')r.closed=true

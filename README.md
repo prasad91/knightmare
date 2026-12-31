@@ -7,8 +7,8 @@ Two knights, one 8×8 board, and fewer places to land after every turn. Capture 
 ## Game rules
 
 - **Jump** like a chess knight. Move two squares in one direction and one sideways. Land on the other knight to win.
-- **Lock** the square you leave. Neither player can land there again, but both can jump over it.
-- **Draw** if the player whose turn it is has no legal move.
+- **Lock** the square you leave. Both players can jump over locked squares, but neither can land there until they reopen.
+- **Draw** if the player whose turn it is has no legal move, unless Sudden Death is enabled.
 
 With standard opposite corners and knight jumps alone, only the second player can capture. Turn on **Power Move** to give both players a chance to capture. A knight jump switches square color, while a diagonal step keeps the same color. Save it to escape a trap or change the chase.
 
@@ -20,10 +20,21 @@ Combine any of these settings before a match.
 
 | Option | Effect |
 | --- | --- |
+| Sudden Death | A player with no legal move loses the round. |
+| Decay | Trail locks reopen after five subsequent moves by either player combined. Each lock shows the remaining count. |
+| Minefield | Eight random squares are blocked for the round. Both players keep their opening moves. |
 | Power Move (off by default) | Each player gets one diagonal step per round. Tap a diamond to land on an empty, unlocked square. This move cannot capture. |
 | Blitz | Each turn lasts 10 seconds. Running out of time loses the round. |
 | Best of 3 | Alternate starters. Two wins end the series early. Otherwise the higher win count after three rounds wins, with ties possible. |
 | Random start | Start each round with the knights well separated on new squares. |
+
+### Easy and Medium CPU tools
+
+- **Revive** reopens one trail lock per round without spending your turn. Use it before you are trapped. Mines cannot be revived.
+- **Hint** outlines a suggested legal move in blue.
+- **Threats** marks moves that allow immediate capture with a red exclamation point. Tap the control to toggle warnings.
+
+These tools are unavailable on Hard and in online rooms.
 
 The scorecard tracks wins, losses, draws, streaks, badges and the latest 100 matches. Scores are saved per name in the current browser. A blank name defaults to `noname`. Room opponents can see your chosen name.
 
