@@ -118,6 +118,8 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 #clock.urgent{color:#ff8676}
 #strip{display:flex;align-items:center;justify-content:center;gap:8px;margin:-5px auto}
 .options label,#lobby .options label{display:flex;text-align:left;align-items:center;gap:12px;font-size:16px;padding:12px 0;border-bottom:1px solid #ffffff24}
+.options fieldset{border:0;padding:0;margin:12px 0;min-width:0}
+.options legend{color:#ffdb92;font-size:14px;font-weight:750;text-align:left;padding:0}
 .options small{display:block;font-size:13px;color:#c5dacd;font-weight:450;margin-top:4px;line-height:1.35}
 .options input{accent-color:#ffcc66;width:20px;height:20px;flex:none}
 #startMatch{background:#ffce72;color:#102e26}
@@ -196,7 +198,7 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 </div>
 <p class="note"><strong>◆</strong><span>Optional Power Move. Step one square diagonally once per round. Only knight jumps capture.</span></p>
 <p class="note"><strong>Lock</strong><span>Each square you leave locks. Decay reopens it after five moves. Mines stay blocked.</span></p>
-<p class="note"><strong>Draw</strong><span>No moves left? Draw, or lose in Sudden Death.</span></p>
+<p class="note"><strong>Sudden Death</strong><span>No legal moves? You lose the round.</span></p>
 <details id="tips"><summary>Easy &amp; Medium tools</summary><p>Revive one trail lock per round before you get trapped. Hint suggests a move. A red ! warns of immediate capture.</p></details><label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>
 <button id="ok" autofocus>Play</button></dialog>
 <dialog id="end"><h2 id="title"></h2><p id="reason"></p><p id="seriesResult" hidden></p><p id="award" hidden></p><button id="view">View board</button><button id="again">Play again</button></dialog>

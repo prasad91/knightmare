@@ -41,11 +41,11 @@ next.stepped=diagonal(s,b)
 if(next.stepped){next.steps=[...s.steps];next.steps[t]=false}
 next.pos[t]=b
 if(b===s.pos[1-t])next.end='capture'
-else if(!legal(next).length)next.end=s.sudden?'trapped':'draw'
+else if(!legal(next).length)next.end='trapped'
 return next
 }
 function settingsOf(o){
- return {sudden:o?.sudden===true,decay:o?.decay===true,minefield:o?.minefield===true,power:o?.power===true,blitz:o?.blitz===true,series:o?.series===true,random:o?.random===true}
+ return {decay:o?.decay===true,minefield:o?.minefield===true,power:o?.power===true,blitz:o?.blitz===true,series:o?.series===true,random:o?.random===true}
 }
 function startSquares(o){
  if(!o?.random)return [56,7]
@@ -67,7 +67,7 @@ function mineLayout(pos,options){
 }
 function opening(start,pos,power=false,options={},mines=mineLayout(pos,options)){
  return {...initial(8,start,power),pos:pos||[56,7],mines:new Set(mines),blocked:new Set(mines),
-  sudden:!!options.sudden,decay:!!options.decay}
+  decay:!!options.decay}
 }
 function threatened(s,b){
  const after=move(s,b)
@@ -280,17 +280,20 @@ $('scores').onclick=()=>{
 }
 $('closeCard').onclick=()=>$('card').close()
 $('nickname').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('rules').close()}
-const optionList=[
- ['sudden','Sudden Death','No legal moves? You lose instead of drawing.'],
+const gameOptions=[
  ['decay','Decay','Trail locks reopen after five more moves.'],
  ['minefield','Minefield','Eight random squares stay blocked all round.'],
  ['power','Power Move','Each player can step diagonally onto an empty square once per round. No captures.'],
- ['blitz','Blitz','10 seconds per turn. Run out of time and lose the round.'],
- ['series','Best of 3','Two wins or most wins after three rounds. Draws count as rounds.'],
  ['random','Random start','New starting squares each round.']
 ]
+const tournamentOptions=[
+ ['blitz','Blitz','10 seconds per turn. Run out of time and lose the round.'],
+ ['series','Best of 3','First to two wins.']
+]
+const optionList=[...gameOptions,...tournamentOptions]
 for(const prefix of ['solo','host']){
- $(prefix+'Options').innerHTML=optionList.map(([key,label,desc])=>'<label><input type="checkbox" id="'+prefix+key+'"><span>'+label+'<small>'+desc+'</small></span></label>').join('')
+ const group=(title,items)=>'<fieldset><legend>'+title+'</legend>'+items.map(([key,label,desc])=>'<label><input type="checkbox" id="'+prefix+key+'"><span>'+label+'<small>'+desc+'</small></span></label>').join('')+'</fieldset>'
+ $(prefix+'Options').innerHTML=group('Game options',gameOptions)+group('Tournament options',tournamentOptions)
 }
 const readOptions=prefix=>Object.fromEntries(optionList.map(([k])=>[k,$(prefix+k).checked]))
 let solo=settingsOf(),number=1,starter=0,deadline=0,offset=0
@@ -301,7 +304,7 @@ function nextLabel(){
 }
 function describe(){
  const o=config()
- const labels=[o.sudden?'Sudden Death':'',o.decay?'Decay':'',o.minefield?'Minefield':'',(room?room.stepRule:o.power)?'Power Move':'',o.blitz?'Blitz':'',o.series?'Best of 3 · R'+roundNumber():'',o.random?'Random':''].filter(Boolean)
+ const labels=[o.decay?'Decay':'',o.minefield?'Minefield':'',(room?room.stepRule:o.power)?'Power Move':'',o.blitz?'Blitz':'',o.series?'Best of 3 · R'+roundNumber():'',o.random?'Random':''].filter(Boolean)
  return labels.join(' · ')||'Classic'
 }
 function tick(){

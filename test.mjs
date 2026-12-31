@@ -57,10 +57,10 @@ const rules = source.slice(source.indexOf('function initial'), source.indexOf('l
 const { opening, move, legal, threatened, reviveSquare, roomBoard, choose } =
   runInNewContext(rules + '\n;({ opening, move, legal, threatened, reviveSquare, roomBoard, choose })')
 
-test('a trapped player draws by default and loses in Sudden Death', () => {
-  for (const sudden of [false, true]) {
-    const s = opening(0, [56,7], false, { sudden }, [13,22])
-    assert.equal(move(s,41).end, sudden ? 'trapped' : 'draw')
+test('a trapped player always loses, even with old room settings', () => {
+  for (const options of [{}, {sudden:false}, {sudden:true}]) {
+    const s = opening(0, [56,7], false, options, [13,22])
+    assert.equal(move(s,41).end, 'trapped')
   }
 })
 
@@ -97,12 +97,13 @@ test('both seats share the same eight mines and keep their opening jumps',async(
     assert.equal(response.status,200)
     return response.json()
   }
-  const host=await request({action:'create',token:crypto.randomUUID(),options:{minefield:true,sudden:true,decay:true}})
+  const host=await request({action:'create',token:crypto.randomUUID(),options:{minefield:true,sudden:false,decay:true}})
   const guest=await request({action:'join',code:host.code,token:crypto.randomUUID()})
   assert.deepEqual(host.mines,guest.mines)
   assert.equal(new Set(host.mines).size,8)
   const s=roomBoard(guest)
   assert.equal(legal(s).length,2)
   assert.equal(legal({...s,turn:1}).length,2)
-  assert(s.sudden && s.decay)
+  assert(s.decay)
+  assert(!('sudden' in guest.options))
 })

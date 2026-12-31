@@ -8,7 +8,7 @@ Two knights, one 8×8 board, and fewer places to land after every turn. Capture 
 
 - **Jump** like a chess knight. Move two squares in one direction and one sideways. Land on the other knight to win.
 - **Lock** the square you leave. Both players can jump over locked squares, but neither can land there until they reopen.
-- **Draw** if the player whose turn it is has no legal move, unless Sudden Death is enabled.
+- **Sudden Death** always applies. If you have no legal moves, you lose the round.
 
 With standard opposite corners and knight jumps alone, only the second player can capture. Turn on **Power Move** to give both players a chance to capture. A knight jump switches square color, while a diagonal step keeps the same color. Save it to escape a trap or change the chase.
 
@@ -20,13 +20,19 @@ Combine any of these settings before a match.
 
 | Option | Effect |
 | --- | --- |
-| Sudden Death | A player with no legal move loses the round. |
 | Decay | Trail locks reopen after five subsequent moves by either player combined. Each lock shows the remaining count. |
 | Minefield | Eight random squares are blocked for the round. Both players keep their opening moves. |
 | Power Move (off by default) | Each player gets one diagonal step per round. Tap a diamond to land on an empty, unlocked square. This move cannot capture. |
-| Blitz | Each turn lasts 10 seconds. Running out of time loses the round. |
-| Best of 3 | Alternate starters. Two wins end the series early. Otherwise the higher win count after three rounds wins, with ties possible. |
 | Random start | Start each round with the knights well separated on new squares. |
+
+### Tournament options
+
+Enable either or both in CPU matches and game rooms.
+
+| Option | Effect |
+| --- | --- |
+| Blitz | Each turn lasts 10 seconds. Running out of time loses the round. |
+| Best of 3 | Alternate starters. First to two wins takes the series. |
 
 ### Easy and Medium CPU tools
 
