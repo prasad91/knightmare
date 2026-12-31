@@ -1,0 +1,9 @@
+dist/
+node_modules/
+.wrangler/
+.openai/
+.env*
+.dev.vars*
+*.sqlite*
+*.db
+.DS_Store

@@ -1,1 +1,61 @@
-# knightmare
+# Knightmare
+
+Two knights, one 8×8 board, and fewer places to land after every turn. Capture your opponent before the board closes in.
+
+**[Play Knightmare](https://hold-your-horses-48.restfulcoati6.chatgpt.site)** · [Run locally](#run-locally) · [Game rules](#game-rules)
+
+## Game rules
+
+- **Jump** like a chess knight. Move two squares in one direction and one sideways. Land on the other knight to win.
+- **Lock** the square you leave. Neither player can land there again, but both can jump over it.
+- **Step** one square diagonally onto an empty, unlocked square once per round. Look for the diamond. A step cannot capture.
+- **Draw** if the player whose turn it is has no legal move.
+
+The diagonal step changes who can threaten a capture. A knight jump switches square color, while a diagonal step keeps the same color. Save it to escape a trap or change the chase.
+
+## Ways to play
+
+Choose **vs CPU** for Easy, Medium or Hard, or open **Game Room** to create a two-player match. Share the six-character code with a friend who opens the same site and selects **Join**.
+
+Combine any of these settings before a match.
+
+| Option | Effect |
+| --- | --- |
+| Blitz | Each turn lasts 10 seconds. Running out of time loses the round. |
+| Best of 3 | Alternate starters. Two wins end the series early. Otherwise the higher win count after three rounds wins, with ties possible. |
+| Random start | Start each round with the knights well separated on new squares. |
+
+The scorecard tracks wins, losses, draws, streaks, badges and the latest 100 matches. Scores are saved per name in the current browser. A blank name defaults to `noname`. Room opponents can see your chosen name.
+
+## Run locally
+
+Use Node.js 24 or later. The local server uses built-in Node modules, so no dependency installation or cloud account is needed.
+
+```sh
+git clone https://github.com/prasad91/knightmare.git
+cd knightmare
+npm start
+```
+
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787). For a multiplayer test, open a second browser profile or private window and join using the room code. Local rooms are held in memory and disappear when the server stops. Restart after editing source files.
+
+Run `npm test` to build the game and exercise the room API, including seat limits, turn order, step usage and synchronized moves.
+
+## How it works
+
+| File | Responsibility |
+| --- | --- |
+| [src/index.html](src/index.html) | Board layout, responsive styles, tutorial and scorecard |
+| [src/game.js](src/game.js) | Shared move rules, CPU search, animations, audio and client state |
+| [src/server.js](src/server.js) | Room membership, move validation, timers, rematches and revision checks |
+| [drizzle/0000_rooms.sql](drizzle/0000_rooms.sql) | Room database schema |
+| [build.cjs](build.cjs) | Embeds the client and shared rules in a single Worker module |
+| [dev.mjs](dev.mjs) and [database.mjs](database.mjs) | Loopback development server and SQLite adapter |
+
+The browser polls the room API for updates. The server validates moves against the stored round and rejects stale revisions. Room records expire after 24 hours without a state change.
+
+## Hosting
+
+Run `npm run build` to generate `dist/server/index.js`. To host the complete game, use that module as the Cloudflare Worker entry point, bind a D1 database as `DB`, and apply [the SQL migration](drizzle/0000_rooms.sql) to the empty database before serving traffic. The page and the `/room` endpoint share an origin. Static hosting alone cannot run multiplayer rooms.
+
+Keep credentials, database exports and local deployment configuration out of Git.

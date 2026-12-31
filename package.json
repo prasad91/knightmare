@@ -1,0 +1,12 @@
+{
+  "name": "knightmare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node build.cjs && node dev.mjs",
+    "test": "node build.cjs && node --test test.mjs"
+  }
+}
