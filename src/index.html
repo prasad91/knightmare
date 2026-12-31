@@ -159,14 +159,33 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 #tips{font-size:14px;margin-top:12px;color:#ffda91;cursor:pointer}#tips p{padding-top:6px;color:#fff3d6}
 #rules .note{grid-template-columns:62px 1fr}
 .modePicker{margin:12px 0}
-.modePicker .group{gap:3px}
-.modePicker .group button,#setup .modePicker button,#lobby .modePicker button{flex:1;margin:0;padding:10px 3px;font-size:14px;border:0}
+#home{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:16px;padding:28px 18px}
+#home h1{font-size:clamp(40px,12vw,66px)}
+#crest{display:flex;align-items:center;color:#ffce72;font-size:22px}
+#crest svg{width:clamp(72px,21vw,106px);filter:drop-shadow(0 5px 0 #051b1880)}
+#home h2{font:600 14px system-ui;color:#bed6ca;margin:10px 0 2px;letter-spacing:.04em}
+.choice{width:min(100%,378px);display:grid;grid-template-columns:38px 1fr auto;text-align:left;gap:14px;padding:20px 16px;background:#153e35;border:1px solid #628275;box-shadow:0 5px #071f1b;border-radius:17px}
+.choice:hover,.choice:focus-visible{background:#205044;border-color:#ffce72}
+.choice svg{width:34px;color:#ffce72}
+.choice strong{display:block;font: bold 23px Georgia;color:#fff3d6}
+.choice small{display:block;font:500 14px system-ui;color:#c3dacf;margin-top:5px}
+.choice:after{content:'›';color:#ffce72;font:30px Georgia}
+#homeLink{align-self:flex-start;color:#ffda91;padding:6px 8px;font-size:14px}
+#launchMode strong{color:#ffce72}
+#launchBack{margin:8px 0 0;border:none;background:none;color:#ffda91}
 .formatOptions{display:flex;justify-content:space-evenly;gap:5px;padding-top:10px}
 .formatOptions label,#lobby .formatOptions label{display:flex;align-items:center;gap:5px;font-size:14px;color:#fff3d6}
 .formatOptions input{width:18px;height:18px;accent-color:#ffce72;margin:0}
 .modePicker small{display:block;color:#c5dacd;margin-top:7px;font-size:13px;font-weight:450}
 </style>
-<main><h1>Knight<em>mare</em></h1>
+<section id="home" aria-labelledby="homeTitle">
+<div id="crest" aria-hidden="true"></div>
+<h1 id="homeTitle">Knight<em>mare</em></h1>
+<h2>Choose your game</h2>
+<button class="choice" id="singleChoice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="20" height="20" rx="3"/><path fill="currentColor" stroke="none" d="M3 3h6v6H3zm12 0h6v6h-6zM9 9h6v6H9zm-6 6h6v6H3zm12 0h6v6h-6z"/></svg><span><strong>Single Game</strong><small>One untimed round</small></span></button>
+<button class="choice" id="tournamentChoice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/></svg><span><strong>Tournament</strong><small>Best of 3, Blitz, or both</small></span></button>
+</section>
+<main id="game" hidden><button id="homeLink">‹ Home</button><h1>Knight<em>mare</em></h1>
 <nav><div class="group"><button id="bot">vs CPU</button><button id="two">Game Room</button></div><div id="levels" role="group" aria-label="CPU difficulty"><button id="easy">Easy</button><button id="medium">Medium</button><button id="hard">Hard</button></div><div id="strip"><button id="settings"></button><span id="variant" hidden></span><span id="clock" hidden></span></div></nav>
 <div id="roomInfo" hidden>Room <b id="codeDisplay"></b><span id="notice" role="status"></span></div><header><div class="player" id="one"></div><div id="status" aria-live="polite"></div><div class="player" id="other"></div></header>
 <div id="board"></div>
@@ -185,9 +204,9 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 <section id="historyPanel" hidden><p class="caption" id="historyCount"></p><div id="matches" tabindex="0" aria-label="Recent matches"></div></section>
 <small id="storageNote">Saved for this name in this browser.</small>
 <button id="closeCard">Back to game</button></dialog>
-<dialog id="setup" aria-label="Match settings"><h2>Match settings</h2><div id="soloMode" class="modePicker"></div><div id="soloOptions" class="options"></div><button id="cancelSetup">Cancel</button><button id="startMatch">New match</button></dialog>
+<dialog id="setup" aria-label="Match settings"><h2 id="settingsTitle">Match settings</h2><div id="soloMode" class="modePicker"></div><div id="soloOptions" class="options"></div><button id="cancelSetup">Cancel</button><button id="startMatch">New match</button></dialog>
 <dialog id="lobby"><h2>Game Room</h2>
-<div id="hostMode" class="modePicker"></div><details><summary>Room settings</summary><div id="hostOptions" class="options"></div></details><button id="create">Create room</button>
+<div id="hostMode" class="modePicker"></div><details id="roomSettings"><summary>Room settings</summary><div id="hostOptions" class="options"></div></details><button id="create">Create room</button>
 <form id="joinForm" style="display:block"><label for="code">Or enter a friend’s room code</label>
 <div style="display:flex;margin-top:10px"><input id="code" placeholder="ABC123" autocomplete="off" maxlength="6" required><button id="join">Join</button></div></form>
 <p role="alert" id="message"></p><button id="cancel">Cancel</button></dialog>
@@ -208,6 +227,6 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 <p class="note"><strong>Lock</strong><span>Each square you leave locks. Decay reopens it after five moves. Mines stay blocked.</span></p>
 <p class="note"><strong>Sudden Death</strong><span>No legal moves? You lose the round.</span></p>
 <details id="tips"><summary>Easy &amp; Medium tools</summary><p>Revive one trail lock per round before you get trapped. Hint suggests a move. A red ! warns of immediate capture.</p></details><label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>
-<button id="ok" autofocus>Play</button></dialog>
-<dialog id="end"><h2 id="title"></h2><p id="reason"></p><p id="seriesResult" hidden></p><p id="award" hidden></p><button id="view">View board</button><button id="again">Play again</button></dialog>
+<button id="ok" >Play</button><button id="launchBack">‹ Home</button></dialog>
+<dialog id="end"><h2 id="title"></h2><p id="reason"></p><p id="seriesResult" hidden></p><p id="award" hidden></p><button id="view">View board</button><button id="again">Play again</button><button id="endHome">Home</button></dialog>
 <script src="game.js"></script></html>

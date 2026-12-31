@@ -286,33 +286,38 @@ const gameOptions=[
  ['power','Power Move','Each player can step diagonally onto an empty square once per round. No captures.'],
  ['random','Random start','New starting squares each round.']
 ]
-function setMode(prefix,tournament){
- $(prefix+'Single').setAttribute('aria-pressed',!tournament)
- $(prefix+'Tournament').setAttribute('aria-pressed',tournament)
- $(prefix+'Formats').hidden=!tournament
- if(tournament&&!$(prefix+'series').checked&&!$(prefix+'blitz').checked)$(prefix+'series').checked=true
+function updateFormats(prefix){
  const {series,blitz}=formatOf(prefix)
- $(prefix+'Info').textContent=tournament?[series?'First to two wins':'',blitz?'10 seconds per turn':''].filter(Boolean).join(' · '):'One round, no timer'
-}
-function formatOf(prefix){
- const active=!$(prefix+'Formats').hidden
- return {series:active&&$(prefix+'series').checked,blitz:active&&$(prefix+'blitz').checked}
+ $(prefix+'series').disabled=series&&!blitz
+ $(prefix+'blitz').disabled=blitz&&!series
+ $(prefix+'Info').textContent=[series?'First to two wins':'',blitz?'10 seconds per turn':''].filter(Boolean).join(' · ')
 }
 function loadMode(prefix,options){
+ const tournament=!!(options.series||options.blitz)
+ $(prefix+'Mode').hidden=!tournament
  $(prefix+'series').checked=!!options.series
  $(prefix+'blitz').checked=!!options.blitz
- setMode(prefix,!!(options.series||options.blitz))
+ updateFormats(prefix)
+ if(prefix==='solo'){
+  $('settingsTitle').textContent=tournament?'Tournament':'Single Game'
+  $('soloOptions').hidden=tournament
+ }
+ if(prefix==='host')$('roomSettings').hidden=tournament
+}
+function formatOf(prefix){
+ const active=!$(prefix+'Mode').hidden
+ return {series:active&&$(prefix+'series').checked,blitz:active&&$(prefix+'blitz').checked}
 }
 for(const prefix of ['launch','solo','host']){
- $(prefix+'Mode').innerHTML='<div class="group" role="group" aria-label="Game mode"><button id="'+prefix+'Single">Single Game</button><button id="'+prefix+'Tournament">Tournament</button></div>'+
- '<div class="formatOptions" role="group" aria-label="Tournament options" id="'+prefix+'Formats"><label><input type="checkbox" id="'+prefix+'series">Best of 3</label><label><input type="checkbox" id="'+prefix+'blitz">Blitz</label></div><small id="'+prefix+'Info" aria-live="polite"></small>'
- $(prefix+'Single').onclick=()=>setMode(prefix,false)
- $(prefix+'Tournament').onclick=()=>setMode(prefix,true)
- for(const key of ['series','blitz'])$(prefix+key).onchange=()=>setMode(prefix,$(prefix+'series').checked||$(prefix+'blitz').checked)
- loadMode(prefix,{})
+ $(prefix+'Mode').innerHTML=(prefix==='solo'?'':'<strong>Tournament</strong>')+
+ '<div class="formatOptions" role="group" aria-label="Tournament options"><label><input type="checkbox" id="'+prefix+'series">Best of 3</label><label><input type="checkbox" id="'+prefix+'blitz">Blitz</label></div><small id="'+prefix+'Info"></small>'
+ for(const key of ['series','blitz'])$(prefix+key).onchange=()=>updateFormats(prefix)
  if(prefix!=='launch')$(prefix+'Options').innerHTML='<fieldset><legend>Game options</legend>'+gameOptions.map(([key,label,desc])=>'<label><input type="checkbox" id="'+prefix+key+'"><span>'+label+'<small>'+desc+'</small></span></label>').join('')+'</fieldset>'
 }
-const readOptions=prefix=>({...formatOf(prefix),...Object.fromEntries(gameOptions.map(([k])=>[k,$(prefix+k).checked]))})
+function readOptions(prefix){
+ const fmt=formatOf(prefix)
+ return settingsOf(fmt.series||fmt.blitz?fmt:Object.fromEntries(gameOptions.map(([k])=>[k,$(prefix+k).checked])))
+}
 let solo=settingsOf(),number=1,starter=0,deadline=0,offset=0
 const config=()=>room?.options||(room?settingsOf():solo)
 const roundNumber=()=>room?.number||number
@@ -542,20 +547,20 @@ function showHelp(launch=false){
  if(flight)return
  if(!config().blitz)clearTimeout(timer)
  practice(null)
- $('launchMode').hidden=!launch||!!sessionStorage.getItem('horseRoom')
+ if(!launch)$('launchMode').hidden=true
+ $('launchBack').hidden=!launch
  $('identity').hidden=!launch
  $('ok').textContent=launch?'Play':'Back to game'
  $('rules').showModal()
- if(launch&&!$('launchMode').hidden){$('launchSingle').focus();$('rules').scrollTop=0}
+ $('rules').scrollTop=0
 }
 $('help').onclick=()=>showHelp()
 $('rules').onclose=()=>{
  if(launchPending){launchPending=false
  alias=$('nickname').value.trim().slice(0,16)||'noname'
  storeValue('knightmare.name',alias)
- if(sessionStorage.getItem('horseRoom')){render();resumeRoom()}
- else {solo=settingsOf(formatOf('launch'));reset(8,true,true)}}
- else if(waiting()&&!flight)render()
+ solo=settingsOf(formatOf('launch'));$('home').hidden=true;$('game').hidden=false;reset(8,true,true);window.scrollTo(0,0)}
+ else if($('home').hidden&&waiting()&&!flight)render()
 }
 $('ok').onclick=()=>$('rules').close()
 function roomUI(){
@@ -645,6 +650,7 @@ $('two').onclick=()=>{
  if(room||flight)return
  if(!solo.blitz)clearTimeout(timer)
  $('message').textContent=''
+ for(const [key] of gameOptions)$('host'+key).checked=solo[key]
  loadMode('host',solo)
  $('lobby').showModal()
 }
@@ -668,20 +674,37 @@ function exitRoom(){
  epoch++;queued=null;clearTimeout(polling);busy=false
  $('create').disabled=$('join').disabled=false
  $('quit').close();$('end').close()
- sessionStorage.removeItem('horseRoom');room=null;solo=settingsOf();reset(8,true,true)
+ sessionStorage.removeItem('horseRoom');room=null;goHome()
 }
 $('confirm').onclick=async()=>{
  $('confirm').disabled=true
  try{await send('leave',room.code)}catch{}
  $('confirm').disabled=false;exitRoom()
 }
-let launchPending=true
-render()
-showHelp(true)
-function resumeRoom(){
-if(sessionStorage.getItem('horseRoom')){
- $('code').value=sessionStorage.getItem('horseRoom')
- $('lobby').showModal();requestRoom('sync')
+let launchPending=false
+$('crest').innerHTML=knight(0)+'✦'+knight(1)
+function goHome(){
+ if(flight)return
+ if(room){$('leave').onclick();return}
+ clearTimeout(timer)
+ $('end').close()
+ solo=settingsOf();cpu=true
+ $('game').hidden=true;$('home').hidden=false
+ window.scrollTo(0,0)
 }
-
+$('homeLink').onclick=$('endHome').onclick=goHome
+$('launchBack').onclick=()=>{launchPending=false;$('rules').close()}
+$('rules').oncancel=()=>{launchPending=false}
+function startMode(series){
+ launchPending=true
+ loadMode('launch',{series})
+ showHelp(true)
+}
+$('singleChoice').onclick=()=>startMode(false)
+$('tournamentChoice').onclick=()=>startMode(true)
+if(sessionStorage.getItem('horseRoom')){
+ $('home').hidden=true;$('game').hidden=false
+ render()
+ $('code').value=sessionStorage.getItem('horseRoom')
+ loadMode('host',solo);$('lobby').showModal();requestRoom('sync')
 }
