@@ -286,16 +286,33 @@ const gameOptions=[
  ['power','Power Move','Each player can step diagonally onto an empty square once per round. No captures.'],
  ['random','Random start','New starting squares each round.']
 ]
-const tournamentOptions=[
- ['blitz','Blitz','10 seconds per turn. Run out of time and lose the round.'],
- ['series','Best of 3','First to two wins.']
-]
-const optionList=[...gameOptions,...tournamentOptions]
-for(const prefix of ['solo','host']){
- const group=(title,items)=>'<fieldset><legend>'+title+'</legend>'+items.map(([key,label,desc])=>'<label><input type="checkbox" id="'+prefix+key+'"><span>'+label+'<small>'+desc+'</small></span></label>').join('')+'</fieldset>'
- $(prefix+'Options').innerHTML=group('Game options',gameOptions)+group('Tournament options',tournamentOptions)
+function setMode(prefix,tournament){
+ $(prefix+'Single').setAttribute('aria-pressed',!tournament)
+ $(prefix+'Tournament').setAttribute('aria-pressed',tournament)
+ $(prefix+'Formats').hidden=!tournament
+ if(tournament&&!$(prefix+'series').checked&&!$(prefix+'blitz').checked)$(prefix+'series').checked=true
+ const {series,blitz}=formatOf(prefix)
+ $(prefix+'Info').textContent=tournament?[series?'First to two wins':'',blitz?'10 seconds per turn':''].filter(Boolean).join(' · '):'One round, no timer'
 }
-const readOptions=prefix=>Object.fromEntries(optionList.map(([k])=>[k,$(prefix+k).checked]))
+function formatOf(prefix){
+ const active=!$(prefix+'Formats').hidden
+ return {series:active&&$(prefix+'series').checked,blitz:active&&$(prefix+'blitz').checked}
+}
+function loadMode(prefix,options){
+ $(prefix+'series').checked=!!options.series
+ $(prefix+'blitz').checked=!!options.blitz
+ setMode(prefix,!!(options.series||options.blitz))
+}
+for(const prefix of ['launch','solo','host']){
+ $(prefix+'Mode').innerHTML='<div class="group" role="group" aria-label="Game mode"><button id="'+prefix+'Single">Single Game</button><button id="'+prefix+'Tournament">Tournament</button></div>'+
+ '<div class="formatOptions" role="group" aria-label="Tournament options" id="'+prefix+'Formats"><label><input type="checkbox" id="'+prefix+'series">Best of 3</label><label><input type="checkbox" id="'+prefix+'blitz">Blitz</label></div><small id="'+prefix+'Info" aria-live="polite"></small>'
+ $(prefix+'Single').onclick=()=>setMode(prefix,false)
+ $(prefix+'Tournament').onclick=()=>setMode(prefix,true)
+ for(const key of ['series','blitz'])$(prefix+key).onchange=()=>setMode(prefix,$(prefix+'series').checked||$(prefix+'blitz').checked)
+ loadMode(prefix,{})
+ if(prefix!=='launch')$(prefix+'Options').innerHTML='<fieldset><legend>Game options</legend>'+gameOptions.map(([key,label,desc])=>'<label><input type="checkbox" id="'+prefix+key+'"><span>'+label+'<small>'+desc+'</small></span></label>').join('')+'</fieldset>'
+}
+const readOptions=prefix=>({...formatOf(prefix),...Object.fromEntries(gameOptions.map(([k])=>[k,$(prefix+k).checked]))})
 let solo=settingsOf(),number=1,starter=0,deadline=0,offset=0
 const config=()=>room?.options||(room?settingsOf():solo)
 const roundNumber=()=>room?.number||number
@@ -323,7 +340,8 @@ function tick(){
 setInterval(tick,100)
 $('settings').onclick=()=>{
  if(room||flight)return
- for(const [k] of optionList)$('solo'+k).checked=solo[k]
+ loadMode('solo',solo)
+ for(const [k] of gameOptions)$('solo'+k).checked=solo[k]
  $('setup').showModal()
 }
 $('cancelSetup').onclick=()=>$('setup').close()
@@ -472,7 +490,7 @@ else if(help&&suggestion>=0){
 if(waiting())timer=setTimeout(()=>play(choose(s)),550)
 roomUI()
 $('settings').hidden=!!room
-$('settings').textContent=describe()==='Classic'?'⚙ Match settings ▾':'⚙ '+describe()+' ▾'
+$('settings').textContent='⚙ '+(config().series||config().blitz?'Tournament':'Single Game')+(describe()==='Classic'?'':' · '+describe())+' ▾'
 $('variant').hidden=!room
 $('variant').textContent=describe()
 $('again').textContent=nextLabel()
@@ -524,16 +542,19 @@ function showHelp(launch=false){
  if(flight)return
  if(!config().blitz)clearTimeout(timer)
  practice(null)
+ $('launchMode').hidden=!launch||!!sessionStorage.getItem('horseRoom')
  $('identity').hidden=!launch
  $('ok').textContent=launch?'Play':'Back to game'
  $('rules').showModal()
+ if(launch&&!$('launchMode').hidden){$('launchSingle').focus();$('rules').scrollTop=0}
 }
 $('help').onclick=()=>showHelp()
 $('rules').onclose=()=>{
  if(launchPending){launchPending=false
  alias=$('nickname').value.trim().slice(0,16)||'noname'
  storeValue('knightmare.name',alias)
- render();resumeRoom()}
+ if(sessionStorage.getItem('horseRoom')){render();resumeRoom()}
+ else {solo=settingsOf(formatOf('launch'));reset(8,true,true)}}
  else if(waiting()&&!flight)render()
 }
 $('ok').onclick=()=>$('rules').close()
@@ -624,6 +645,7 @@ $('two').onclick=()=>{
  if(room||flight)return
  if(!solo.blitz)clearTimeout(timer)
  $('message').textContent=''
+ loadMode('host',solo)
  $('lobby').showModal()
 }
 $('lobby').onclose=()=>{if(cpu&&waiting()&&!flight)render()}

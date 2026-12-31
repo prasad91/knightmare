@@ -14,6 +14,8 @@ With standard opposite corners and knight jumps alone, only the second player ca
 
 ## Ways to play
 
+At launch choose **Single Game** for one untimed round or **Tournament** for Best of 3, Blitz, or both. Change modes in Match settings or when hosting a room. Joining a room uses the host’s mode.
+
 Choose **vs CPU** for Easy, Medium or Hard, or open **Game Room** to create a two-player match. Share the six-character code with a friend who opens the same site and selects **Join**.
 
 Combine any of these settings before a match.

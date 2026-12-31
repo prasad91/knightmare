@@ -157,6 +157,14 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 #hostOptions{max-height:34svh}
 @media(max-height:850px){main{gap:12px;padding-block:15px}#assist{margin:0}footer{margin:0}}
 #tips{font-size:14px;margin-top:12px;color:#ffda91;cursor:pointer}#tips p{padding-top:6px;color:#fff3d6}
+#rules .note{grid-template-columns:62px 1fr}
+.modePicker{margin:12px 0}
+.modePicker .group{gap:3px}
+.modePicker .group button,#setup .modePicker button,#lobby .modePicker button{flex:1;margin:0;padding:10px 3px;font-size:14px;border:0}
+.formatOptions{display:flex;justify-content:space-evenly;gap:5px;padding-top:10px}
+.formatOptions label,#lobby .formatOptions label{display:flex;align-items:center;gap:5px;font-size:14px;color:#fff3d6}
+.formatOptions input{width:18px;height:18px;accent-color:#ffce72;margin:0}
+.modePicker small{display:block;color:#c5dacd;margin-top:7px;font-size:13px;font-weight:450}
 </style>
 <main><h1>Knight<em>mare</em></h1>
 <nav><div class="group"><button id="bot">vs CPU</button><button id="two">Game Room</button></div><div id="levels" role="group" aria-label="CPU difficulty"><button id="easy">Easy</button><button id="medium">Medium</button><button id="hard">Hard</button></div><div id="strip"><button id="settings"></button><span id="variant" hidden></span><span id="clock" hidden></span></div></nav>
@@ -177,15 +185,15 @@ nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp
 <section id="historyPanel" hidden><p class="caption" id="historyCount"></p><div id="matches" tabindex="0" aria-label="Recent matches"></div></section>
 <small id="storageNote">Saved for this name in this browser.</small>
 <button id="closeCard">Back to game</button></dialog>
-<dialog id="setup" aria-label="Match settings"><h2>Match settings</h2><div id="soloOptions" class="options"></div><button id="cancelSetup">Cancel</button><button id="startMatch">New match</button></dialog>
+<dialog id="setup" aria-label="Match settings"><h2>Match settings</h2><div id="soloMode" class="modePicker"></div><div id="soloOptions" class="options"></div><button id="cancelSetup">Cancel</button><button id="startMatch">New match</button></dialog>
 <dialog id="lobby"><h2>Game Room</h2>
-<details><summary>Room settings</summary><div id="hostOptions" class="options"></div></details><button id="create">Create room</button>
+<div id="hostMode" class="modePicker"></div><details><summary>Room settings</summary><div id="hostOptions" class="options"></div></details><button id="create">Create room</button>
 <form id="joinForm" style="display:block"><label for="code">Or enter a friend’s room code</label>
 <div style="display:flex;margin-top:10px"><input id="code" placeholder="ABC123" autocomplete="off" maxlength="6" required><button id="join">Join</button></div></form>
 <p role="alert" id="message"></p><button id="cancel">Cancel</button></dialog>
 <dialog id="quit"><h2>Leave room?</h2><p>This ends the room for both players.</p><button id="stay">Stay</button><button id="confirm">Leave</button></dialog>
 <dialog id="rules" aria-labelledby="how" aria-describedby="goal">
-<h2 id="how">How to play</h2>
+<div id="launchMode" class="modePicker"></div><h2 id="how">How to play</h2>
 <p id="goal">Capture the other knight to win.</p>
 <div id="lesson">
 <div id="demo" role="group" aria-label="Practice jump">
