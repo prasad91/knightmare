@@ -16,7 +16,7 @@ With standard opposite corners and knight jumps alone, only the second player ca
 
 At launch choose **Single Game** for one untimed round or **Tournament** for Best of 3, Blitz, or both. Return Home to change modes. Single Game has the four board options below. Tournament has its own format settings. Joining a room uses the host’s mode.
 
-Choose **vs CPU** for Easy, Medium or Hard, or open **Game Room** to create a two-player match. Share the six-character code with a friend who opens the same site and selects **Join**.
+Open the top-right menu or tap the match details under the title. Choose **vs CPU** for Easy, Medium or Hard, or open **Game Room** to create a two-player match. Share the six-character code with a friend who opens the same site and selects **Join**.
 
 Combine any of these settings before a match.
 

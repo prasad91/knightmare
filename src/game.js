@@ -339,6 +339,7 @@ function tick(){
  if(ms>0||flight)return
  if(room)return
  state.end='timeout'
+ $('gameMenu').close()
  wins[1-state.turn]++
  feedback();recordResult();render()
 }
@@ -419,9 +420,9 @@ clearTimeout(timer)
 let s=state,t=s.turn,n=s.n,options=legal(s),active=s.end?1-t:t,board=$('board')
 if(!canAssist())clearAssist()
 const help=canAssist()
-$('assist').hidden=!assistance()
+$('assist').hidden=$('danger').hidden=!assistance()
 $('revive').disabled=!help||s.revived||s.blocked.size===s.mines.size
-$('revive').textContent=s.revived?'Revive used':reviving?'Cancel':'Revive'
+$('reviveText').textContent=s.revived?'Revive used':reviving?'Cancel':'Revive'
 $('suggest').disabled=$('danger').disabled=!help
 $('danger').setAttribute('aria-pressed',showDanger)
 $('danger').textContent=showDanger?'Threats on':'Threats off'
@@ -498,8 +499,9 @@ $('settings').hidden=!!room
 $('settings').textContent='⚙ '+(config().series||config().blitz?'Tournament':'Single Game')+(describe()==='Classic'?'':' · '+describe())+' ▾'
 $('variant').hidden=!room
 $('variant').textContent=describe()
+$('matchInfo').textContent=[room?'Game Room':'CPU · '+difficulty[0].toUpperCase()+difficulty.slice(1),config().series?'Round '+roundNumber()+' of 3':'',config().blitz?'Blitz':''].filter(Boolean).join(' · ')
 $('again').textContent=nextLabel()
-$('restart').textContent=s.end?nextLabel():'Restart'
+$('restartText').textContent=s.end?nextLabel():'Restart'
 $('clock').hidden=!config().blitz
 if(!s.end)queueMicrotask(tick)
 else $('clock').hidden=true
@@ -513,6 +515,7 @@ if(config().series&&done)$('status').textContent=seriesText
 $('award').hidden=!s.unlocked?.length
 $('award').textContent=s.unlocked?.length?'★ Unlocked '+s.unlocked.join(' · '):''
 $('title').textContent=title;$('reason').textContent=$('hint').textContent
+if(landed)$('gameMenu').close()
 if(!room?.again[room?.seat])timer=setTimeout(()=>{if(!document.querySelector('dialog[open]'))$('end').showModal()},400)
 }
 }
@@ -567,7 +570,7 @@ function roomUI(){
  $('levels').hidden=!cpu
  for(const level of ['easy','medium','hard']){
   $(level).setAttribute('aria-pressed',level===difficulty)
-  $(level).onclick=()=>{if(cpu&&!flight&&(!solo.blitz||!waiting())){clearAssist();difficulty=level;if(state.end)roomUI();else render()}}
+  $(level).onclick=()=>{if(cpu&&!flight&&(!solo.blitz||!waiting())){clearAssist();difficulty=level;render()}}
   $(level).disabled=false
  }
  for(const id of ['undo','restart'])$(id).hidden=!!room
@@ -624,6 +627,7 @@ async function requestRoom(action,square){
   $('end').close()
   wins=[...next.wins];historyList=[]
   state=roomBoard(next)
+  if(next.timeout&&!old?.timeout)$('gameMenu').close()
   if(old&&next.timeout&&!old.timeout)feedback()
   recordResult()
   render()
@@ -681,6 +685,15 @@ $('confirm').onclick=async()=>{
  try{await send('leave',room.code)}catch{}
  $('confirm').disabled=false;exitRoom()
 }
+function openMenu(){
+ if(!flight)$('gameMenu').showModal()
+}
+$('menuOpen').onclick=$('matchInfo').onclick=openMenu
+$('menuClose').onclick=()=>$('gameMenu').close()
+$('gameMenu').addEventListener('click',event=>{
+ const button=event.target.closest('button')
+ if(button&&['settings','help','scores','two','bot'].includes(button.id)&&!flight)$('gameMenu').close()
+},true)
 let launchPending=false
 $('crest').innerHTML=knight(0)+'✦'+knight(1)
 function goHome(){
