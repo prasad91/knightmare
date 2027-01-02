@@ -16,7 +16,9 @@ With standard opposite corners and knight jumps alone, only the second player ca
 
 At launch choose **Single Game** for one untimed round or **Tournament** for Best of 3, Blitz, or both. Return Home to change modes. Single Game has the four board options below. Tournament has its own format settings. Joining a room uses the host’s mode.
 
-Open the top-right menu or tap the match details under the title. Choose **vs CPU** for Easy, Medium or Hard, or open **Game Room** to create a two-player match. Share the six-character code with a friend who opens the same site and selects **Join**.
+Select **vs CPU** and choose Easy, Medium or Hard, or choose **Host room**. You can also open **Game Room** directly from Home. Share the six-character code with a friend who selects **Game Room → Join room**. Play starts when the guest joins.
+
+The Heather layout keeps the score above the board and the turn below it. Open the three-dot menu for settings, rules, Revive, preferences, and your scorecard. Blitz timers continue while you browse. Home also offers direct access to rules, scores, and preferences.
 
 Combine any of these settings before a match.
 
@@ -58,13 +60,14 @@ npm start
 
 Open [http://127.0.0.1:8787](http://127.0.0.1:8787). For a multiplayer test, open a second browser profile or private window and join using the room code. Local rooms are held in memory and disappear when the server stops. Restart after editing source files.
 
-Run `npm test` to build the game and exercise the room API, including seat limits, turn order, step usage and synchronized moves.
+Run `npm test` to build the game and exercise the room API, including seat limits, turn order, step usage and synchronized moves. Controller tests also cover navigation, training tools, Blitz, scores, room invitations and rematches.
 
 ## How it works
 
 | File | Responsibility |
 | --- | --- |
-| [src/index.html](src/index.html) | Board layout, responsive styles, tutorial and scorecard |
+| [src/index.html](src/index.html) | Screen layouts, tutorial and scorecard |
+| [src/heather.css](src/heather.css) | Responsive Heather design and board states |
 | [src/game.js](src/game.js) | Shared move rules, CPU search, animations, audio and client state |
 | [src/server.js](src/server.js) | Room membership, move validation, timers, rematches and revision checks |
 | [drizzle/0000_rooms.sql](drizzle/0000_rooms.sql) | Room database schema |

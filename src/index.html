@@ -1,267 +1,121 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knightmare</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#22544888,transparent 70%),radial-gradient(#ffffff0a 1px,transparent 1.5px) 0 0/18px 18px,#0b2925;color:#fff3d6;font:600 15px system-ui;text-align:center}
-main{width:min(94vw, max(54svh,390px),590px);margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4svh,26px);padding:22px 0}
-h1{font:bold clamp(32px, min(9.7vw,6.2svh),62px)/1 Georgia,serif;letter-spacing:-.055em;margin:0;white-space:nowrap}em{color:#ffcf71}h1:before,h1:after{content:'✦';font-size:.45em;color:#ffcf71;vertical-align:middle;margin:0 .5em}
-nav,footer,header,.group,.player,button{display:flex;align-items:center;justify-content:center}nav,footer{gap:12px}.group{background:#081f1c;border:1px solid #ffffff30;padding:4px;border-radius:12px}
-button{background:none;color:inherit;cursor:pointer;border:none;font:inherit;padding:9px 15px;border-radius:8px;touch-action:manipulation;gap:7px}button:disabled{cursor:default}button[aria-pressed=true],#again,#ok{background:#ffce72;color:#142e27;box-shadow:0 2px 0 #ba863a}button:focus-visible{outline:3px solid white;outline-offset:-4px;z-index:2}
-header{justify-content:space-between;gap:6px}.player{gap:6px}.player svg{width:44px}.player div{text-align:left}.player:last-child{flex-direction:row-reverse}.player:last-child div{text-align:right}.player small{display:block;color:#bfd1c3;font-weight:500;margin-top:3px}
-#status{font-size:13px;border-radius:24px;padding:8px 13px;color:#112a25;background:var(--turn);font-weight:750}
-#board{aspect-ratio:1;display:grid;grid-template:repeat(var(--n),1fr)/repeat(var(--n),1fr);border:7px solid #173c34;outline:2px solid #c6a96c;border-radius:16px;overflow:hidden;box-shadow:0 8px 0 1px #081c18,0 14px 30px #03161288}
-#board button{padding:0;position:relative;border-radius:0;background:#f3e6c6;min-width:0}#board button.dark{background:#88ab91}#board svg{width:84%;height:84%;position:absolute;filter:drop-shadow(0 3px 0 #14292344)}
-#board .legal:before{content:'';width:22%;aspect-ratio:1;border-radius:50%;background:var(--turn);border:2px solid #193832;box-shadow:0 0 0 4px #fff7d655}
-#board .capture{box-shadow:inset 0 0 0 4px #c43f2c}
-#board .locked{background:repeating-linear-gradient(135deg,#24473e 0 5px,#284e44 5px 9px)}#board .locked svg{width:32%;height:32%;color:#97b1a1}
-#board .from{box-shadow:inset 0 0 0 2px #d6bd85}
-footer{margin-top:6px}footer button,dialog button{border:1px solid #ffffff38;background:#ffffff09}footer button:disabled{opacity:.4}footer svg{width:18px;height:18px}#hint{color:#c6dacb;font-weight:450;font-size:14px;margin:0}
-dialog{width:min(90vw,385px);background:#123a32;color:inherit;border:1px solid #bfa66b;border-radius:20px;padding:26px;box-shadow:0 12px 50px #0005}dialog::backdrop{background:#031512aa}dialog button{display:inline-flex;margin:5px}h2{font: bold 31px Georgia;margin:0}dialog p{font-weight:450;line-height:1.55}#rules p{text-align:left}
-@media(hover:hover){button:enabled:hover{filter:brightness(1.12)}#board button:enabled:hover{box-shadow:inset 0 0 0 4px #266458}}
-@media(max-width:480px){body{font-size:14px}main{gap:19px}button{padding:9px 11px}nav,footer{gap:8px}.player svg{width:34px}#status{font-size:12px;padding:7px 9px}#board{border-width:5px}}
-@media(max-width:365px){button{padding:8px}.player svg{width:27px}body{font-size:13px}}
-#rules{padding:22px;width:min(94vw,390px);max-height:94svh;color:#fff3d6}
-#rules h2{font-size:29px}
-#rules p{font-size:15px;line-height:1.4;margin:0}
-#rules #goal{text-align:center;margin:6px 0 16px;color:#ffda91;font-weight:650}
-#lesson{display:flex;align-items:center;gap:16px;text-align:left}
-#lesson strong{display:block;margin-bottom:5px}
-#demo{flex:none;width:clamp(132px,37vw,156px);aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:conic-gradient(#89ac92 25%,#f3e6c6 0 50%,#89ac92 0 75%,#f3e6c6 0) 0 0/66.66667% 66.66667%}
-#demo>*{position:absolute;width:33.333%;height:33.333%;left:0;top:66.667%;display:grid;place-items:center}
-#demo svg{width:88%}
-#demo button{padding:0;margin:0;border:none;background:transparent;box-shadow:none}
-#demo button:focus-visible{outline-color:#123a32}
-#demo button:after{content:'';width:30%;aspect-ratio:1;border:2px solid #14362c;border-radius:100%;background:#ffce72;box-shadow:0 0 0 5px #fff8}
-#demo #up{left:33.333%;top:0}
-#demo #across{left:66.667%;top:33.333%}
-#demo #sealed{background:#23463b;color:#c2dccc}
-#sealed svg{width:45%}
-#sample{pointer-events:none}
-#try{color:#ffce72;padding:5px 0;border:0;box-shadow:none;background:none;margin:5px 0 0;text-decoration:underline;text-underline-offset:4px}
-#rules .note{display:grid;grid-template-columns:48px 1fr;gap:6px;border-top:1px solid #fff2;padding-top:12px;margin-top:14px}
-.note strong{color:#ffce72}
-#ok{margin:17px 0 0;width:100%;padding:11px;font-size:16px}
-@media(max-width:355px){#rules{padding:16px}#lesson{gap:10px}#rules p{font-size:14px}}
-#board.moving button{pointer-events:none}
-#board.moving .legal:before{opacity:0;transition:opacity .12s}
-#board.moving .capture{box-shadow:none}
-@media(prefers-reduced-motion:no-preference){
-#board.landed .from svg{animation:lockIn .22s ease-out}
-@keyframes lockIn{from{transform:scale(.45);opacity:0}}
-}
-[hidden]{display:none!important}
-#lobby button,#quit button{padding:12px 18px}
-#create,#join,#confirm{background:#ffce72;color:#112a25}
-#create{width:100%;margin:18px 0}
-#lobby form{display:flex;gap:8px;margin-top:10px}
-#code{min-width:0;width:100%;border-radius:10px;border:none;background:#fff3d6;color:#112a25;font:bold 20px monospace;letter-spacing:.14em;text-align:center;text-transform:uppercase}
-#message{color:#ffce72;margin-bottom:0}
-#message:empty{display:none}
-#lobby label{font-size:14px;color:#bfd1c3}
-#codeDisplay{font:700 22px monospace;letter-spacing:.15em;color:#ffce72}
-#roomInfo{margin:-5px 0;font-size:14px}
-#roomInfo span{display:block;margin-top:5px}
-#roomInfo span:empty{display:none}
-@media(max-width:400px){footer button{padding:9px}}
-nav{flex-direction:column;gap:7px}
-nav .group{max-width:100%}
-nav button{white-space:nowrap;padding:10px clamp(7px,2.6vw,16px);font-size:clamp(12px,3.7vw,15px)}
-#levels{display:flex;gap:4px;align-items:center}
-#levels button{padding:6px 14px;color:#c1d7cd;font-size:14px;border:1px solid transparent;border-radius:20px}
-#levels button[aria-pressed=true]{background:#ffce7217;color:#ffda91;border-color:#ffce7299;box-shadow:none}
-@media(max-height:840px){main{gap:12px;padding:14px 0}}
-@media(max-width:360px){nav .group button{padding-inline:7px}#status{padding-inline:7px;font-size:11px}}
-#identity{display:block;text-align:left;margin-top:16px;font-size:14px}
-#identity small,#card small{color:#bcd2c9;font-weight:400}
-#nickname{margin:6px 0 4px;display:block;width:100%;font:500 16px system-ui;padding:10px 12px;border-radius:9px;background:#0a2723;border:1px solid #ffffff55;color:#fff3d6}
-#nickname::placeholder{color:#bfcdc7}
-#identity small{display:block;font-size:12px}
-.player,.player div{min-width:0}.player{flex:1;justify-content:flex-start}.player svg,#status{flex-shrink:0}
-.player b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#status{max-width:40%;overflow-wrap:anywhere}
-#scores{margin:-4px auto 0;color:#ffda91;padding:6px 10px;font-size:14px}
-#scores svg{width:18px;height:18px}
-#card{padding:22px 17px;width:min(95vw,420px);color:#fff3d6}
-#owner{color:#ffda91;margin:5px 0 17px;overflow-wrap:anywhere}
-#card table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;font-variant-numeric:tabular-nums}
-#card th,#card td{padding:10px 3px;border-bottom:1px solid #ffffff20}
-#card th:first-child{text-align:left}
-#card thead{font-size:12px;color:#c0d7cc}
-#card tfoot{color:#ffda91;font-size:16px}
-#closeCard{margin:16px 0 0;background:#ffce72;color:#122e26;width:100%}
-#title{overflow-wrap:anywhere}
-@media(max-height:760px){#rules{padding:15px}#rules .note{margin-top:9px;padding-top:8px}#identity{margin-top:10px}#ok{margin-top:10px}}
-#card{max-height:92svh;overflow:auto;overscroll-behavior:contain}
-#cardNav{display:flex;background:#092a24;border-radius:12px;padding:4px;margin-bottom:15px}
-#cardNav button{margin:0;flex:1;border:0;background:transparent;font-size:14px;padding:10px 2px}
-#cardNav button[aria-pressed=true]{background:#ffce72;color:#132f27;box-shadow:none}
-#cardNav button:not([aria-pressed=true]){color:#e8eadb}
-#streaks{display:flex;gap:8px}
-#streaks div{flex:1;background:#1c4b41;border-radius:12px;padding:12px 3px}
-#streaks strong{display:block;color:#ffda91;font:bold 30px Georgia;margin-bottom:5px}
-#streaks span{font-size:12px;color:#e6ecdb}
-#card .caption{font-size:13px;font-weight:450;color:#cedfd5;margin:10px 0 12px}
-#badges,#matches{max-height:min(43svh,390px);overflow:auto;scrollbar-width:thin;scrollbar-color:#678e7a transparent;margin-bottom:12px}
-.entry{display:flex;align-items:center;gap:11px;text-align:left;border-top:1px solid #ffffff20;padding:12px 4px;font-size:15px}
-.entry div{min-width:0;flex:1;overflow-wrap:anywhere}
-.entry small{display:block;margin-top:4px;font-size:12px}
-.entry i{display:grid;place-items:center;width:37px;height:40px;clip-path:polygon(50% 0,100% 20%,94% 73%,50% 100%,6% 73%,0 20%);background:#31594e;color:#b6cabe;font:22px Georgia}
-.entry i.earned{background:linear-gradient(140deg,#fff1b6,#f4b242);color:#17392e}
-.entry b{font-size:13px;font-variant-numeric:tabular-nums}
-.entry b.win,.entry b.earned{color:#ffda91}
-.entry b.loss{color:#ffad9c}
-.entry b.draw{color:#bae2d8}
-#award{color:#ffda91;background:#ffda9112;border-radius:10px;padding:12px;margin:12px 0;font-weight:650;font-size:14px}
-#storageNote{display:block}
-#cardVersion{color:#b8d2c5;font-weight:400;font-size:12px;margin-left:6px}
-#settings,#variant{font-size:13px;color:#ffdb92;padding:5px 9px;border:1px solid #ffdb9255;border-radius:20px;margin:0 auto}
-#variant{border:none}
-#clock{font-variant-numeric:tabular-nums;color:#ffdb92;font-size:16px}
-#clock.urgent{color:#ff8676}
-#strip{display:flex;align-items:center;justify-content:center;gap:8px;margin:-5px auto}
-.options label,#lobby .options label{display:flex;text-align:left;align-items:center;gap:12px;font-size:16px;padding:12px 0;border-bottom:1px solid #ffffff24}
-.options fieldset{border:0;padding:0;margin:12px 0;min-width:0}
-.options legend{color:#ffdb92;font-size:14px;font-weight:750;text-align:left;padding:0}
-.options small{display:block;font-size:13px;color:#c5dacd;font-weight:450;margin-top:4px;line-height:1.35}
-.options input{accent-color:#ffcc66;width:20px;height:20px;flex:none}
-#startMatch{background:#ffce72;color:#102e26}
-#setup button{margin:16px 3px 0}
-#seriesResult{font-weight:bold;color:#ffce72}
-#setup,#lobby{max-height:94svh;overflow:auto}
-#lobby summary{cursor:pointer;color:#ffda91;margin-top:12px}
-#cardVersion{display:none}
-#board button.step:before{content:'';width:23%;aspect-ratio:1;transform:rotate(45deg);background:#fff8dc;border:2px solid #15362f;box-shadow:0 0 0 3px #fffffb55}
-#board.moving .step:before{visibility:hidden}
-#board button.from{box-shadow:inset 0 0 0 3px var(--last)}
-#board button.from svg{color:var(--last)}
-#board button.arrival{background:#fff4bd}
-#board .arrival:after{content:'';position:absolute;inset:1px;border:3px solid var(--last);outline:1px solid #264037;pointer-events:none}
-#board .capture.arrival:after{border:3px dashed #ae2417}
-.stepStatus{color:#ffda91;font-size:12px}
-#extras{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:-6px}
-#extras button{font-size:13px;margin:0;padding:9px 7px;white-space:nowrap}
-#extras button[aria-pressed]{background:transparent;box-shadow:none;color:#b0c6bc}
-#extras button[aria-pressed=true]{color:#ffda91}
-#extras button[aria-pressed]:before{content:'';border-radius:50%;width:6px;height:6px;background:currentColor}
-@media(max-width:370px){#extras button{font-size:11px;padding:8px 4px}}
-#strip{max-width:100%}#settings,#variant{white-space:normal;line-height:1.35}#clock{flex-shrink:0}
-#board button.mine{background:#382b2a;color:#ffad86;font-size:clamp(19px,5vw,32px)}
-#board button[data-count]:after{content:attr(data-count);position:absolute;bottom:6%;right:9%;font:bold 12px system-ui;color:#ffe6aa}
-#board button.restore{box-shadow:inset 0 0 0 3px #7fffc1;background:#276759}
-#board button.danger:after{content:'!';position:absolute;top:4%;right:4%;background:#ac281e;color:white;font:bold 12px/16px system-ui;width:16px;border-radius:50%}
-#board button.suggested{outline:4px solid #1462d8;outline-offset:-4px;z-index:1}
-#assist{display:flex;justify-content:center;gap:6px;margin:0 auto -6px}
-#assist button{padding:8px 12px;font-size:13px;border:1px solid #ffffff40}
-#assist button:disabled{opacity:.55}
-#assist button[aria-pressed=true]{background:#ffdfbd;color:#76231c;box-shadow:none}
-#setup,#lobby{overscroll-behavior:contain}
-#setup .options,#hostOptions{max-height:52svh;overflow:auto}
-#hostOptions{max-height:34svh}
-@media(max-height:850px){main{gap:12px;padding-block:15px}#assist{margin:0}footer{margin:0}}
-#tips{font-size:14px;margin-top:12px;color:#ffda91;cursor:pointer}#tips p{padding-top:6px;color:#fff3d6}
-#rules .note{grid-template-columns:62px 1fr}
-.modePicker{margin:12px 0}
-#home{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:16px;padding:28px 18px}
-#home h1{font-size:clamp(40px,12vw,66px)}
-#crest{display:flex;align-items:center;color:#ffce72;font-size:22px}
-#crest svg{width:clamp(72px,21vw,106px);filter:drop-shadow(0 5px 0 #051b1880)}
-#home h2{font:600 14px system-ui;color:#bed6ca;margin:10px 0 2px;letter-spacing:.04em}
-.choice{width:min(100%,378px);display:grid;grid-template-columns:38px 1fr auto;text-align:left;gap:14px;padding:20px 16px;background:#153e35;border:1px solid #628275;box-shadow:0 5px #071f1b;border-radius:17px}
-.choice:hover,.choice:focus-visible{background:#205044;border-color:#ffce72}
-.choice svg{width:34px;color:#ffce72}
-.choice strong{display:block;font: bold 23px Georgia;color:#fff3d6}
-.choice small{display:block;font:500 14px system-ui;color:#c3dacf;margin-top:5px}
-.choice:after{content:'›';color:#ffce72;font:30px Georgia}
-#homeLink{align-self:flex-start;color:#ffda91;padding:6px 8px;font-size:14px}
-#launchMode strong{color:#ffce72}
-#launchBack{margin:8px 0 0;border:none;background:none;color:#ffda91}
-.formatOptions{display:flex;justify-content:space-evenly;gap:5px;padding-top:10px}
-.formatOptions label,#lobby .formatOptions label{display:flex;align-items:center;gap:5px;font-size:14px;color:#fff3d6}
-.formatOptions input{width:18px;height:18px;accent-color:#ffce72;margin:0}
-.modePicker small{display:block;color:#c5dacd;margin-top:7px;font-size:13px;font-weight:450}
-#game{gap:clamp(12px,2svh,20px);padding-block:16px}
-.topbar,.menuTitle{display:flex;align-items:center;justify-content:space-between}
-.topbar h1{font-size:clamp(25px,7.4vw,36px)}
-.topbar button,#gameMenu #menuClose{width:44px;height:44px;padding:9px;color:#ffda91;border:0;background:transparent}
-.topbar svg,footer svg{width:23px;height:23px}
-#strip{margin:-9px auto 0}
-#matchInfo{font-size:13px;font-weight:550;color:#bdd6c9;padding:6px 10px}
-#matchInfo:after{content:'▾';color:#ffda91}
-#game footer{gap:clamp(5px,2vw,14px);margin:4px 0 0}
-#game #assist{display:contents}
-#game footer button{flex:1;max-width:102px;min-width:0;flex-direction:column;gap:4px;padding:8px 2px;font-size:12px;line-height:1.2;border-radius:12px;border:1px solid #ffffff18;color:#e0ede3}
-#game footer svg{color:#ffda91}
-#game footer:has(#leave:not([hidden])) button{min-height:46px;max-width:140px;flex-direction:row;font-size:14px}
-#game #hint{font-size:13px;min-height:2.6em;line-height:1.35}
-#gameMenu{padding:18px 20px;max-height:90svh;overflow:auto}
-#gameMenu h2{font-size:26px}
-#gameMenu #menuClose{font-size:28px;margin:0}
-#gameMenu nav{margin:12px 0;gap:12px}
-#gameMenu .group,#gameMenu #levels{width:100%;justify-content:center}
-#gameMenu nav button{margin:0;flex:1;padding:11px 5px}
-#gameMenu #settings{width:100%;border-radius:12px}
-.menuLinks,#gameMenu #extras{display:flex;gap:6px;margin:0;padding-top:10px;border-top:1px solid #ffffff20}
-.menuLinks button,#gameMenu #extras button{flex:1;margin:0;font-size:13px;padding:10px 5px;min-height:44px}
-.menuLinks svg{width:18px;height:18px}
-#gameMenu #extras{margin-top:10px}
-@media(max-height:680px){#game{gap:9px;padding-block:8px}#game footer button{padding:5px 2px}}
-</style>
-<section id="home" aria-labelledby="homeTitle">
-<div id="crest" aria-hidden="true"></div>
-<h1 id="homeTitle">Knight<em>mare</em></h1>
-<h2>Choose your game</h2>
-<button class="choice" id="singleChoice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="20" height="20" rx="3"/><path fill="currentColor" stroke="none" d="M3 3h6v6H3zm12 0h6v6h-6zM9 9h6v6H9zm-6 6h6v6H3zm12 0h6v6h-6z"/></svg><span><strong>Single Game</strong><small>One untimed round</small></span></button>
-<button class="choice" id="tournamentChoice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/></svg><span><strong>Tournament</strong><small>Best of 3, Blitz, or both</small></span></button>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2925"><title>Knightmare</title>
+<link rel="stylesheet" href="heather.css">
+</head><body>
+<main>
+<section id="home">
+<div class="hero" id="crest" aria-hidden="true"></div>
+<h1>Knight<em>mare</em></h1>
+<div class="push stack">
+<button class="choice" id="singleChoice" data-icon="grid"><span>Single Game<small>One untimed round</small></span></button>
+<button class="choice" id="tournamentChoice" data-icon="cup"><span>Tournament<small>Best of 3, Blitz, or both</small></span></button>
+<button class="choice" id="roomsChoice" data-icon="users"><span>Game Room<small>Host or join with a code</small></span></button>
+</div>
+<nav class="spread push"><button data-page="rules" data-icon="book">Rules</button><button data-page="card" data-icon="award">Scorecard</button><button data-page="prefs" data-icon="gear" aria-label="Preferences"></button></nav>
 </section>
-<main id="game" hidden>
-<div class="topbar"><button id="homeLink" title="Home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg></button><h1>Knight<em>mare</em></h1><button id="menuOpen" title="Game menu" aria-label="Game menu" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
-<div id="strip"><button id="matchInfo" aria-haspopup="dialog"></button><span id="clock" hidden></span></div>
-<div id="roomInfo" hidden>Room <b id="codeDisplay"></b><span id="notice" role="status"></span></div><header><div class="player" id="one"></div><div id="status" aria-live="polite"></div><div class="player" id="other"></div></header>
-<div id="board"></div>
-<footer aria-label="Game controls">
-<button hidden id="copy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>Copy code</button><button hidden id="rematch">Rematch</button><button hidden id="leave">Leave</button>
-<button id="undo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h12a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
-<div id="assist" hidden><button id="suggest"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Hint</button><button id="revive"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0M5 10h14v11H5ZM12 14v3M10.5 15.5h3"/></svg><span id="reviveText">Revive</span></button></div>
-<button id="restart"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span id="restartText">Restart</span></button>
-</footer>
-<p id="hint" role="status"></p></main>
-<dialog id="gameMenu" aria-labelledby="menuTitle">
-<div class="menuTitle"><h2 id="menuTitle">Game menu</h2><button id="menuClose" aria-label="Close menu">×</button></div>
-<nav><div class="group"><button id="bot">vs CPU</button><button id="two">Game Room</button></div><div id="levels" role="group" aria-label="CPU difficulty"><button id="easy">Easy</button><button id="medium">Medium</button><button id="hard">Hard</button></div><button id="settings"></button><span id="variant" hidden></span></nav>
-<div class="menuLinks"><button id="help"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3Q12 12 12 15M12 17v2"/></svg>Rules</button><button id="danger">Threats on</button></div>
-<div id="extras"><button id="scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/></svg>Scorecard</button><button id="sound"></button><button id="buzz" hidden></button></div></dialog>
-<dialog id="card" aria-labelledby="scoreTitle"><h2 id="scoreTitle">Scorecard<span id="cardVersion">v1.4</span></h2><p id="owner"></p>
-<div id="cardNav" role="group" aria-label="Scorecard sections"><button id="summaryTab">Stats</button><button id="badgeTab">Badges</button><button id="historyTab">History</button></div>
-<section id="summaryPanel">
-<div id="streaks"><div><strong id="current">0</strong><span>Win streak</span></div><div><strong id="best">0</strong><span>Best streak</span></div><div><strong id="games">0</strong><span>Played</span></div></div>
-<p class="caption">A loss or draw ends your win streak.</p>
-<table><thead><tr><th>Mode</th><th>Wins</th><th>Losses</th><th>Draws</th></tr></thead>
-<tbody id="rows"></tbody><tfoot id="totals"></tfoot></table></section>
-<section id="badgePanel" hidden><p id="progress" class="caption"></p><div id="badges" tabindex="0" aria-label="Achievements"></div></section>
-<section id="historyPanel" hidden><p class="caption" id="historyCount"></p><div id="matches" tabindex="0" aria-label="Recent matches"></div></section>
-<small id="storageNote">Saved for this name in this browser.</small>
-<button id="closeCard">Back to game</button></dialog>
-<dialog id="setup" aria-label="Match settings"><h2 id="settingsTitle">Match settings</h2><div id="soloMode" class="modePicker"></div><div id="soloOptions" class="options"></div><button id="cancelSetup">Cancel</button><button id="startMatch">New match</button></dialog>
-<dialog id="lobby"><h2>Game Room</h2>
-<div id="hostMode" class="modePicker"></div><details id="roomSettings"><summary>Room settings</summary><div id="hostOptions" class="options"></div></details><button id="create">Create room</button>
-<form id="joinForm" style="display:block"><label for="code">Or enter a friend’s room code</label>
-<div style="display:flex;margin-top:10px"><input id="code" placeholder="ABC123" autocomplete="off" maxlength="6" required><button id="join">Join</button></div></form>
-<p role="alert" id="message"></p><button id="cancel">Cancel</button></dialog>
-<dialog id="quit"><h2>Leave room?</h2><p>This ends the room for both players.</p><button id="stay">Stay</button><button id="confirm">Leave</button></dialog>
-<dialog id="rules" aria-labelledby="how" aria-describedby="goal">
-<div id="launchMode" class="modePicker"></div><h2 id="how">How to play</h2>
-<p id="goal">Capture the other knight to win.</p>
-<div id="lesson">
-<div id="demo" role="group" aria-label="Practice jump">
+<section id="rules" hidden>
+<header><button data-back aria-label="Back"></button><h2 id="how">Welcome</h2><button data-home></button></header>
+<div id="demo" aria-label="Practice a jump">
 <span id="sealed" hidden></span><span id="sample"></span>
 <button id="up" aria-label="Jump two up and one right"></button>
 <button id="across" aria-label="Jump two right and one up"></button>
 </div>
-<div><strong>Move like a knight in chess.</strong><p>Two squares straight, one sideways.</p>
-<button id="try">Try a jump</button></div>
+<button id="try">Try a jump</button>
+<div class="list">
+<div data-icon="jump"><span>Jump like a chess knight<small>Two straight, one sideways. Capture to win.</small></span></div>
+<div data-icon="lock"><span>Lock your trail<small>Each square you leave locks behind you.</small></span></div>
+<div data-icon="flag"><span>Sudden Death<small>No legal moves? You lose the round.</small></span></div>
 </div>
-<p class="note"><strong>◆</strong><span>Optional Power Move. Step one square diagonally once per round. Only knight jumps capture.</span></p>
-<p class="note"><strong>Lock</strong><span>Each square you leave locks. Decay reopens it after five moves. Mines stay blocked.</span></p>
-<p class="note"><strong>Sudden Death</strong><span>No legal moves? You lose the round.</span></p>
-<details id="tips"><summary>Easy &amp; Medium tools</summary><p>Revive one trail lock per round before you get trapped. Hint suggests a move. A red ! warns of immediate capture.</p></details><label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>
-<button id="ok" >Play</button><button id="launchBack">‹ Home</button></dialog>
-<dialog id="end"><h2 id="title"></h2><p id="reason"></p><p id="seriesResult" hidden></p><p id="award" hidden></p><button id="view">View board</button><button id="again">Play again</button><button id="endHome">Home</button></dialog>
-<script src="game.js"></script></html>
+<details id="tips"><summary>Power Move and CPU tools</summary><p>Tap a diamond to step diagonally once per round. Only jumps capture.</p><p>On Easy and Medium, Hint suggests a move. A red ! warns of capture. Use Revive in the menu to reopen one trail lock before you’re trapped.</p></details>
+<label id="identity">Player name (optional)<input id="nickname" maxlength="16" autocomplete="off" placeholder="noname" enterkeyhint="go"><small>Visible to your opponent in Game Room.</small></label>
+<button id="ok" class="gold push">Continue</button>
+</section>
+<section id="setup" hidden>
+<header><button data-back aria-label="Back"></button><h2 id="settingsTitle">Single Game</h2><button data-home></button></header>
+<div class="seg" id="opponent"><button id="bot">vs CPU</button><button id="two">Host room</button></div>
+<div class="seg" id="hostModes"><button id="hostSingle">Single Game</button><button id="hostTournament">Tournament</button></div>
+<div id="levels"><h3>CPU difficulty</h3><div class="seg"><button id="easy">Easy</button><button id="medium">Medium</button><button id="hard">Hard</button></div></div>
+<div id="formats"><h3>Tournament format</h3><div class="seg"><button id="series">Best of 3</button><button id="speed">Blitz</button><button id="both">Both</button></div><p id="formatInfo"></p></div>
+<div id="options"><h3>Game options</h3><div class="list" id="choices"></div></div>
+<button class="gold push" id="startMatch" data-icon="play">Play CPU</button>
+<button class="gold push" id="create" data-icon="users">Create room</button>
+</section>
+<section id="rooms" hidden>
+<header><button data-back aria-label="Back"></button><h2>Game Room</h2><button data-home></button></header>
+<div class="oval" data-icon="users"></div><h2 class="large">Play a friend</h2><p>Private rooms · Two players</p>
+<div class="stack push"><button id="host" class="choice" data-icon="plus"><span>Create room<small>Choose the format and share a code</small></span></button>
+<button id="joinChoice" class="choice" data-icon="key"><span>Join room<small>Enter your friend’s six-character code</small></span></button></div>
+<button class="push" data-home>Home</button>
+</section>
+<section id="joinPage" hidden>
+<header><button data-back aria-label="Back"></button><h2>Join room</h2><button data-home></button></header>
+<div class="oval" data-icon="key"></div><label for="code" class="large">Enter room code</label><p>Your host sets the rules.</p>
+<form id="joinForm"><input id="code" class="code" placeholder="ABC123" maxlength="6" minlength="6" autocapitalize="characters" autocomplete="off" required><button class="gold push" id="join" data-icon="jump">Join room</button></form>
+<button data-back>Cancel</button>
+</section>
+<section id="lobby" hidden>
+<h2>Game Room</h2><div class="oval" data-icon="users"></div><h2 id="lobbyTitle" class="large">Waiting for a friend</h2>
+<p id="roomFormat"></p><strong class="code" id="codeDisplay"></strong><p>Share this code privately.</p>
+<div class="panel"><div class="spread"><b id="hostName"></b><em>Ready</em></div><div class="spread">Guest<small>Waiting…</small></div></div>
+<button id="copy" class="gold push" data-icon="copy">Copy code</button><button data-home>Cancel room</button>
+</section>
+<section id="game" hidden>
+<header><button data-home></button><div><h1>Knight<em>mare</em></h1><div class="meta"><span id="matchInfo"></span> <span id="clock" hidden></span></div></div><button id="menuOpen" aria-label="Game menu" data-icon="more"></button></header>
+<div class="players"><div id="one"></div><strong id="score"></strong><div id="other"></div></div>
+<div id="board" role="group" aria-label="Knightmare board"></div>
+<div id="status" aria-live="polite"></div><p id="hint" role="status"></p>
+<footer>
+<button id="undo" data-icon="undo">Undo</button><button id="suggest" data-icon="bulb">Hint</button>
+<button id="cancelRevive" hidden>Cancel</button>
+<button id="leave" hidden data-icon="exit">Leave</button><button id="result" hidden>Results</button>
+</footer>
+</section>
+<section id="gameMenu" hidden>
+<header><button data-back aria-label="Back"></button><h2>Game menu</h2><button data-home></button></header>
+<p id="variant"></p><p hidden id="menuClock"></p>
+<div class="list">
+<button id="settings" data-icon="sliders">Match settings</button>
+<button id="revive" data-icon="unlock"><span id="reviveText">Revive<small>Reopen one lock per round</small></span></button>
+<button data-page="rules" data-icon="book">Rules</button>
+<button data-page="card" data-icon="award">Scorecard</button>
+<button data-page="prefs" data-icon="gear">Preferences</button>
+<button id="restart" data-icon="restart">Restart</button><button id="leaveMenu" data-home data-icon="exit">Leave room</button>
+</div><button class="gold push" data-back data-icon="play">Back to game</button>
+</section>
+<section id="prefs" hidden>
+<header><button data-back aria-label="Back"></button><h2>Preferences</h2><button data-home></button></header>
+<div class="oval" data-icon="gear"></div>
+<div class="list">
+<button id="sound" data-icon="sound">Sound</button><button id="buzz" data-icon="buzz">Vibration</button>
+<button id="danger" data-icon="alert"><span>Threat warnings<small>Easy and Medium only</small></span></button></div>
+<button data-back class="gold push">Done</button>
+</section>
+<section id="card" hidden>
+<header><button data-back aria-label="Back"></button><h2>Scorecard</h2><button data-home></button></header>
+<p id="owner"></p><div class="seg"><button id="summaryTab">Stats</button><button id="badgeTab">Badges</button><button id="historyTab">History</button></div>
+<div id="summaryPanel">
+<div class="stats"><div><strong id="games"></strong>Played</div><div><strong id="current"></strong>Streak</div><div><strong id="best"></strong>Best</div></div>
+<table><thead><tr><th>Mode</th><th>Wins</th><th>Losses</th><th>Draws</th></tr></thead><tbody id="rows"></tbody><tfoot id="totals"></tfoot></table>
+</div>
+<div id="badgePanel" hidden><p id="progress"></p><div class="list" id="badges"></div></div>
+<div id="historyPanel" hidden><p id="historyCount"></p><div class="list" id="matches"></div></div>
+<small id="storageNote">Saved for this name in this browser.</small><button class="gold push" data-back>Back</button>
+</section>
+<section id="end" hidden>
+<h1>Knight<em>mare</em></h1><div class="oval push" id="medal" data-icon="cup"></div>
+<h2 id="title" class="large"></h2><p id="reason"></p>
+<div class="panel"><div class="players"><b id="resultOne"></b><strong id="resultScore"></strong><b id="resultOther"></b></div><p id="seriesResult" hidden></p></div>
+<p id="award" hidden></p><button id="again" class="gold push" data-icon="play">Play again</button>
+<nav class="spread"><button id="view">View board</button><button data-page="card">Scorecard</button><button data-home>Home</button></nav>
+</section>
+<section id="roomState" hidden>
+<h1>Knight<em>mare</em></h1><div class="oval push" id="stateIcon"></div>
+<h2 id="stateTitle" class="large"></h2><p id="stateReason"></p>
+<button class="push gold" id="roomAction"></button><button data-home id="roomSecondary">Home</button>
+</section>
+<p role="alert" id="message"></p><p id="notice" role="status"></p>
+</main>
+<script src="game.js"></script>
+</body></html>
